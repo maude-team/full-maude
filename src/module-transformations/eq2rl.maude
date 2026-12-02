@@ -1,0 +1,58 @@
+fmod Inv is
+  pr MODULE-TRANSFORMER .
+
+  vars MN : Header .
+  vars IL : ImportList .
+  vars SS : SortSet .
+  vars SbS : SubsortDeclSet .
+  vars ODS : OpDeclSet .
+  vars Mbs : MembAxSet .
+  vars Eqs Eqs' : EquationSet .
+  var  Rls : RuleSet .
+  vars ML : ModuleList .
+  vars QL : QidList .
+  vars T T' : Term .
+  vars Ats : AttrSet .
+  vars EqCond : EqCondition .
+  vars ME : ModuleExpression .
+
+  op inv : ModuleList QidList -> TransformResult .
+  ceq inv(mod MN is IL sorts SS . SbS ODS Mbs Eqs Rls endm, nil) 
+    = {fmod MN is genImports(IL) sorts SS . SbS ODS Mbs Eqs Eqs' endfm, nil} 
+    if Eqs' := eqs(Rls) .
+
+  eq inv(ML, QL) 
+    = {nil, warning("Incorrect parameters.")} 
+    [owise] .
+
+  op eqs : RuleSet -> [EquationSet] .
+  eq eqs(rl T => T' [Ats] . Rls)
+    = eq T = T' [genAttrs(Ats)] . eqs(Rls) .
+  eq eqs(crl T => T' if EqCond [Ats] . Rls)
+    = ceq T = T' if EqCond [genAttrs(Ats)] . eqs(Rls) .
+  eq eqs(none) = none .
+
+  op genImports : ImportList -> ImportList .
+  eq genImports(protecting ME . IL) = protecting ME ? . genImports(IL) .  
+  eq genImports(extending ME . IL) = extending ME ? . genImports(IL) .  
+  eq genImports(including ME . IL) = including ME ? . genImports(IL) .  
+  eq genImports(generated-by ME . IL) = generated-by ME ? . genImports(IL) .  
+  eq genImports(nil) = nil .
+    
+  op _? : ModuleExpression -> ModuleExpression .
+  eq ME ? 
+    = if upModule(ME, false) :: FModule 
+      then ME 
+      else 'Inv[ME](nil)
+      fi .
+
+  op genAttrs : AttrSet -> AttrSet .    
+  eq genAttrs(narrowing Ats) = genAttrs(Ats) .
+  eq genAttrs(Ats) = Ats [owise] .
+endfm
+
+eof
+
+fmod TEST is
+  inc Inv[VENDING-MACHINE] .
+endfm

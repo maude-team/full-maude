@@ -1,0 +1,21 @@
+mod 'VENDING-MACHINE is 
+ nil
+ sorts 'Coin ; 'Item ; 'Marking . 
+ subsort 'Coin < 'Marking . 
+ subsort 'Item < 'Marking . 
+ op '__ : 'Marking 'Marking -> 'Marking 
+      [assoc comm id('null.Marking)] . 
+ op 'a : nil -> 'Item [format('b! 'o)] . 
+ op 'null : nil -> 'Marking [none] . 
+ op '$ : nil -> 'Coin [format('r! 'o)] . 
+ op 'q : nil -> 'Coin [format('r! 'o)] . 
+ op 'c : nil -> 'Item [format('b! 'o)] . 
+ none 
+ none 
+ rl 'M:Marking => '__['M:Marking, 'q.Coin] [label('add-q)] . 
+ rl 'M:Marking => '__['M:Marking, '$.Coin] [label('add-$)] . 
+ rl '$.Coin => 'c.Item [label('buy-c)] . 
+ rl '$.Coin => '__['a.Item, 'q.Coin] [label('buy-a)] . 
+ rl '__['q.Coin, '__['q.Coin, '__['q.Coin, 'q.Coin]]] 
+   => '$.Coin [label('change)] . 
+endm

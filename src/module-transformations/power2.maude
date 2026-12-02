@@ -1,0 +1,48 @@
+---- The POWER transformation creates a parameterized module
+----
+---- fmod POWER(n){X :: TRIV} is
+----   inc TUPLE(n){X, X, ..., X} .
+---- endfm
+---- 
+---- E.g., we can create a tuple of 5 natural numbers as
+---- POWER(5){Nat}
+
+load tuple 
+
+fmod POWER is
+  pr MODULE-TRANSFORMER .
+  pr CONVERSION .
+  pr TUPLE .
+  var N : Nat .
+  var NZ : NzNat .
+  var Q : Qid .
+ 
+  op makePower : ModuleList QidList -> TransformResult .
+  ceq makePower(nil, Q) = {
+    fmod 'DUMMY{ 'X :: 'TRIV } is
+      including TUPLE(NZ){powTupleImportation(NZ)} .
+      sorts none .
+      none
+      none
+      none
+      none
+    endfm, nil} 
+    if NZ := rat(string(Q), 10)  .
+
+  op powTupleImportation : NzNat -> ViewExpression .
+
+  eq powTupleImportation(N)
+    = if N == 1
+      then 'X
+      else ('X, powTupleImportation(sd(N, 1)))
+      fi .
+endfm
+
+make POWER4Nat is POWER(4){Nat} endm
+
+red p3(42, 4, 34, 109) .
+
+make POWER10String is POWER(10){String} endm
+
+red p7("a", "b", "c", "d, "e", "f", "g", "h", "i", "j") .
+

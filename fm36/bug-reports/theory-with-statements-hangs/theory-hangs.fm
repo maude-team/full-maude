@@ -1,0 +1,8 @@
+---- Full Maude 3.6 never introduces this theory: it loops (run with a time
+---- limit).  Core Maude and Full Maude 3.5.1 accept it.
+----   timeout 20 fm36/full-maude fm36/bug-reports/theory-with-statements-hangs/theory-hangs.fm
+fth T is
+  sort S .
+  ops a b : -> S .
+  eq a = b .
+endfth

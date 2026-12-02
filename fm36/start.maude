@@ -1,0 +1,15 @@
+---- Starts Full Maude 3.6 in the directory of this file.  Run Maude with the
+---- option -allow-files, so that Full Maude can load files:
+----
+----   maude -allow-files fm36/start.maude
+----
+---- The script fm36/full-maude does this and also resolves the file names
+---- given to load against the directory where it is invoked.
+
+load full-maude36.maude
+
+set show command off .
+set show stats off .
+erew init .
+set show command on .
+set show stats on .

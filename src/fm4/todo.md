@@ -1,0 +1,1 @@
+* Lorenzo Capra's example (tests/examples(capra.maude))

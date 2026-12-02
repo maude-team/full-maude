@@ -1,0 +1,69 @@
+sload file
+
+fmod MAYBE{X :: TRIV} is
+  sort Maybe{X} .
+  subsort X$Elt < Maybe{X} .
+  op maybe{X} : -> Maybe{X} [ctor] .
+endfm
+
+view Oid from TRIV to CONFIGURATION is
+  sort Elt to Oid .
+endv
+
+load metaInterpreter 
+
+omod LOAD-FILE is 
+  inc FILE . 
+  pr MAYBE{Oid} * (op maybe{Oid} to null) . 
+  pr LEXICAL .
+  pr MODULE-TRANSFORMER .
+
+  class VM | file : Maybe{Oid}, buffer : String . 
+  op me : -> Oid . 
+  
+  op run : String -> Configuration . 
+  msg resultModule : Module -> Msg .
+
+  vars Text Str : String . 
+  vars FH MI : Oid . 
+  var  MN : Qid .
+  var  T : Term .
+  var  M : Module .
+  var  Conf : Configuration .
+  
+  var QL : QidList .
+
+  op loadModule : ModuleList QidList -> TransformResult .
+
+  eq loadModule(nil, MN) 
+    = { getModule(run(string(MN))), 
+        nil 
+      } .
+
+  eq run(Str)
+    = <> 
+      < me : VM | file : null, buffer : "" > 
+      openFile(fileManager, me, Str, "r") . 
+  rl  < me : VM | file : null > 
+      openedFile(me, fileManager, FH) 
+  =>  < me : VM | file : FH > 
+      getLine(FH, me) . 
+  rl  < me : VM | file : FH, buffer : Str > 
+      gotLine(me, FH, Text) 
+  =>  if Text == "" 
+      then < me : VM | buffer : "" > 
+           closeFile(FH, me) 
+           resultModule(downTerm(getTerm(metaParse(upModule('META-MODULE, false), tokenize(Str), 'Module)), ['BOOL]))
+      else < me : VM | buffer : Str + Text > 
+           getLine(FH, me)
+      fi . 
+  rl  < me : VM | file : FH > 
+      closedFile(me, FH) 
+  =>  < me : VM | file : FH > .
+
+  op getModule : Configuration -> Module .
+  eq getModule(resultModule(M) Conf) = M .
+endom
+
+erew loadModule(nil, 'meta-vending-machine.txt) .
+

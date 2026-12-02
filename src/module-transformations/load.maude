@@ -1,0 +1,27 @@
+fmod LOAD is
+  pr MODULE-TRANSFORMER .
+  var QL : QidList .
+
+  op loadModule : ModuleList QidList -> TransformResult .
+  eq loadModule(nil, QL) 
+    = { downTerm(getTerm(metaParse(upModule('META-MODULE, false), QL, 'Module)), ['BOOL]), 
+        nil 
+      }  .
+endfm
+
+make LOADVM is LOAD(fmod 'VENDING-MACHINE-SIGNATURE is
+                        nil
+                        sorts 'Coin ; 'Item ; 'Marking .
+                        subsort 'Coin < 'Marking .
+                        subsort 'Item < 'Marking .
+                        op 'null : nil -> 'Marking [none] .
+                        op 'q : nil -> 'Coin [none] .
+                        op 'c : nil -> 'Item [none] .
+                        op 'a : nil -> 'Item [none] .
+                        op '__ : 'Marking 'Marking -> 'Marking [assoc comm id('null.Marking)] .
+                        op '$ : nil -> 'Coin [none] .
+                        none
+                        none
+                      endfm) endm
+show all LOADVM .
+

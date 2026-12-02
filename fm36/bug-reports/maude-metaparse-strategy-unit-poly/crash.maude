@@ -1,0 +1,25 @@
+---- metaParse on a strategy module (smod) or theory (sth) with a polymorphic
+---- operator and without BOOL: Maude 2026-11-23 aborts ("Maude internal
+---- error") on the smod, and loops on the sth.  The same module as a system
+---- module or theory is parsed at once.
+----   env -u MAUDE_LIB maude crash.maude
+
+fmod TEST is
+  pr META-LEVEL .
+  op OPS : -> OpDeclSet .
+  eq OPS = (op 'b : nil -> 'S [none] .) (op 'c : nil -> 'S [none] .)
+           (op '_=_ : 'Universal 'Universal -> '@Condition@ [poly(1 2)] .) .
+  op TH : -> STheory .
+  eq TH = (th 'T is nil sorts 'S ; '@Condition@ . none OPS none none none endth) .
+  op SMOD : -> StratModule .
+  eq SMOD = (smod 'T is nil sorts 'S ; '@Condition@ . none OPS none none none none none endsm) .
+  op STH : -> StratTheory .
+  eq STH = (sth 'T is nil sorts 'S ; '@Condition@ . none OPS none none none none none endsth) .
+endfm
+
+---- {'_=_['c.S, 'b.S], '@Condition@}
+red metaParse(TH, 'c '= 'b, '@Condition@) .
+---- Maude internal error
+red metaParse(SMOD, 'c '= 'b, '@Condition@) .
+---- (not reached; on its own, it loops)
+red metaParse(STH, 'c '= 'b, '@Condition@) .

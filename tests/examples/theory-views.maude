@@ -1,0 +1,87 @@
+fth MONOID is
+  sort Elt .
+  op e : -> Elt .
+  op _+_ : Elt Elt -> Elt [assoc id: e] .
+endfth
+
+view MONOID from TRIV to MONOID is endv  *** theory-view
+
+fmod LIST-WITH-SUM{X :: MONOID} is
+  pr LIST{MONOID}{X} .
+  op sum :  List{MONOID}{X} -> X$Elt .
+  var E : X$Elt .
+  var L : List{MONOID}{X} .
+  eq sum(nil) = e .
+  eq sum(E L) = E + sum(L) .
+endfm
+
+view StringAsMonoid from MONOID to STRING is
+  sort Elt to String .
+  op e to term "" .
+endv
+
+fmod TEST is
+  pr LIST-WITH-SUM{StringAsMonoid} .
+endfm
+
+red sum("a" "bcd" "e" "fgh" "i") .
+
+fmod MAP-WITH-SUM{X :: TRIV, Y :: MONOID} is
+  pr MAP{TRIV, MONOID}{X, Y} .
+  op sum : Map{TRIV,MONOID}{X,Y} -> Y$Elt .
+  var D : X$Elt .
+  var R : Y$Elt .
+  var M : Map{TRIV,MONOID}{X,Y} .
+  eq sum(empty) = e .
+  eq sum((D |-> R, M)) = R + sum(M) .
+endfm
+
+fmod TEST2 is
+  pr MAP-WITH-SUM{Nat, StringAsMonoid} .
+endfm
+
+red sum((1 |-> "a", 2 |-> "b", 3 |-> "c")) .
+
+fmod MAP-FROM-LIST{X :: TRIV, Y :: TRIV} is pr MAP{List{X}, Y} . endfm
+
+fmod MAP-FROM-LIST-WITH-SUM{X :: TRIV, Y :: MONOID} is 
+  pr MAP-WITH-SUM{List{X}, Y} . 
+endfm
+
+fmod TEST4 is
+  pr MAP-FROM-LIST-WITH-SUM{Nat, StringAsMonoid} .
+endfm
+
+red insert(2 3 5 7 11, "Primes", insert(1 2 4 9 16, "Squares", empty)) .
+red sum(insert(2 3 5 7 11, "Primes", insert(1 2 4 9 16, "Squares", empty))) .
+
+fmod MAP-FROM-LIST-TO-MONOID{X :: TRIV, Y :: MONOID} is
+  pr MAP-FROM-LIST{TRIV, MONOID}{X, Y} .
+endfm
+
+fmod WRAPPER{X :: MONOID} is endfm
+
+view Monoid{X :: MONOID} from TRIV to WRAPPER{X} is
+  sort Elt to X$Elt .
+endv
+
+fmod MAP-FROM-LIST-TO-MONOID{X :: TRIV, Y :: MONOID} is
+  pr MAP-FROM-LIST{X, Monoid{Y}} .
+endfm
+
+fmod TEST7 is
+  pr MAP-FROM-LIST-TO-MONOID{Nat, StringAsMonoid} .
+endfm
+
+red (1 2 3 |-> "a", 2 3 4 |-> "b", 3 4 5 |-> "c") .
+
+view NatAsMonoid from MONOID to NAT is
+  sort Elt to Nat .
+  op e to term 0 .
+endv
+
+fmod TEST8 is
+  pr MAP-FROM-LIST-TO-MONOID{Monoid{NatAsMonoid}, StringAsMonoid} .
+endfm
+
+red (1 2 3 |-> "a", 2 3 4 |-> "b", 3 4 5 |-> "c") .

@@ -1,0 +1,31 @@
+# Smoke set: run after small changes with  ./run-tests.py --smoke
+# Result cannot be printed
+core/manual/exclusive-or.maude
+fm/pruebas/getVariants-my-nat.fm
+maude-tests/Meta/metaUp2.maude
+maude-tests/Misc/narrow.maude
+# Ambiguous parsing
+core/manual/calculator.maude
+core/manual/collapse-exs.maude
+maude-tests/Misc/unification2.maude
+# Timeout
+core/manual/choice.maude
+maude-tests/Misc/pconst4.maude
+# Parse errors / incorrect command
+core/manual/vending-machine-io.maude
+core/strategies/ucm/fractals.maude
+maude-tests/Misc/parameterizedView.maude
+maude-tests/BuiltIn/counters.maude
+maude-tests/Meta/metaSearch.maude
+# Currently passing (new features, parsing, loading)
+fm/manual/power-ex.fm
+fm/manual/view-tuple.fm
+fm/manual/rew-seq.fm
+fm/pruebas/db.fm
+fm/pruebas/exa-search.fm
+fm/pruebas/triple-list.fm
+fm/bug-reports/loadsmod.maude
+fm/strategies/ucm/hanoi.fm
+core/bug-reports/sorted-set.maude
+core/strategies/ucm/basic-completion/critical-pairs.maude
+maude-tests/Misc/pconst2.maude

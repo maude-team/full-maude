@@ -1,0 +1,30 @@
+#!/bin/sh
+# Runs Full Maude 3.6.
+#
+#   full-maude [file ...]
+#
+# Loads the given files (as with the Full Maude command  load <file>) and then
+# reads commands from the terminal.  File names given to load are resolved
+# against the current directory.  The Maude binary is $MAUDE if set, otherwise
+# the first maude on the PATH.
+
+FM_DIR=$(cd "$(dirname "$0")" && pwd)
+MAUDE_BIN=${MAUDE:-maude}
+
+files=""
+for f in "$@"; do
+  files="$files '$f"
+done
+
+start=$(mktemp "${TMPDIR:-/tmp}/full-maude-start.XXXXXX")
+# Maude reads the start file when it starts; it is removed a few seconds later
+# (the script is replaced by Maude below, so that killing it kills Maude).
+( sleep 5; rm -f "$start" ) &
+cat > "$start" <<EOS
+set show command off .
+set show stats off .
+erew init("$PWD/", nil$files) .
+quit
+EOS
+
+exec "$MAUDE_BIN" -no-banner -allow-files -allow-dir "$FM_DIR/full-maude36.maude" "$start"

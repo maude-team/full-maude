@@ -1,0 +1,415 @@
+file	kind	source	duplicates (not copied)
+core/bug-reports/metaPrettyPrintStrategy.maude	core	tests/bug-reports/metaPrettyPrintStrategy.maude	
+core/bug-reports/sorted-list-renaming.maude	core	tests/bug-reports/sorted-list-renaming.maude	tests/bug-reports/sorted-list-renaming.fm (same content)
+core/bug-reports/sorted-set.maude	core	tests/bug-reports/sorted-set.maude	
+core/examples/capra.maude	core	tests/examples/capra.maude	tests/examples/capra.fm (same content)
+core/examples/capra_fix.maude	core	tests/examples/capra_fix.maude	
+core/examples/objects.maude	core	tests/examples/objects.maude	
+core/examples/theory-views.maude	core	tests/examples/theory-views.maude	
+core/manual/+monoid.maude	core	tests/sample-files-3.0/+monoid.maude	tests/sample-files-2.7/+monoid.maude (same content); tests/manual/examples271/+monoid.maude (older manual edition)
+core/manual/3nat.maude	core	tests/sample-files-3.0/3nat.maude	tests/sample-files-2.7/3nat.maude (same content); tests/manual/examples271/3nat.fm (older manual edition)
+core/manual/abelian-group.maude	core	tests/sample-files-3.0/abelian-group.maude	
+core/manual/agent-test.maude	core	tests/sample-files-3.0/agent-test.maude	tests/manual/examples271/data-agents-test.maude (same content); tests/sample-files-2.7/agent-test.maude (same content)
+core/manual/assoc-id-ex.maude	core	tests/sample-files-3.0/assoc-id-ex.maude	tests/sample-files-2.7/assoc-id-ex.maude (same content); tests/manual/examples271/assoc-id-ex.fm (older manual edition)
+core/manual/assoc-mb-exs.maude	core	tests/sample-files-3.0/assoc-mb-exs.maude	tests/sample-files-2.7/assoc-mb-exs.maude (same content); tests/manual/examples271/assoc-mb-exs.maude (older manual edition)
+core/manual/associative-exs.maude	core	tests/sample-files-3.0/associative-exs.maude	tests/sample-files-2.7/associative-exs.maude (same content); tests/manual/examples271/associative-exs.maude (older manual edition)
+core/manual/backtracking-queens.maude	core	tests/sample-files-3.0/backtracking-queens.maude	
+core/manual/bag.maude	core	tests/sample-files-3.0/bag.maude	tests/sample-files-2.7/bag.maude (same content); tests/manual/examples271/bag.maude (older manual edition)
+core/manual/bank-account.maude	core	tests/sample-files-3.0/bank-account.maude	tests/sample-files-2.7/bank-account.maude (same content); tests/manual/examples271/bank-account.maude (older manual edition)
+core/manual/bank-manager.maude	core	tests/sample-files-3.0/bank-manager.maude	tests/sample-files-2.7/bank-manager.maude (same content); tests/manual/examples271/bank-manager.maude (older manual edition)
+core/manual/basic-set.maude	core	tests/sample-files-3.0/basic-set.maude	tests/sample-files-2.7/basic-set.maude (same content); tests/manual/examples271/basic-set.maude (older manual edition)
+core/manual/bb-test.maude	core	tests/sample-files-3.0/bb-test.maude	tests/manual/examples271/bb-test.maude (same content); tests/sample-files-2.7/bb-test.maude (same content)
+core/manual/buffered-socket.maude	core	tests/sample-files-3.0/buffered-socket.maude	tests/manual/examples271/buffered-socket.maude (same content); tests/sample-files-2.7/buffered-socket.maude (same content)
+core/manual/buying-strats.maude	core	tests/sample-files-3.0/buying-strats.maude	tests/manual/examples271/buying-strats.maude (same content); tests/sample-files-2.7/buying-strats.maude (same content)
+core/manual/calculator.maude	core	tests/sample-files-3.0/calculator.maude	
+core/manual/choice.maude	core	tests/sample-files-3.0/choice.maude	tests/manual/examples271/choice.maude (same content); tests/sample-files-2.7/choice.maude (same content)
+core/manual/clock.maude	core	tests/sample-files-3.0/clock.maude	tests/manual/examples271/clock.maude (same content); tests/sample-files-2.7/clock.maude (same content)
+core/manual/collapse-exs.maude	core	tests/sample-files-3.0/collapse-exs.maude	tests/manual/examples271/collapse-exs.maude (same content); tests/sample-files-2.7/collapse-exs.maude (same content)
+core/manual/color-test.maude	core	tests/sample-files-3.0/color-test.maude	tests/manual/examples271/color-test.maude (same content); tests/sample-files-2.7/color-test.maude (same content)
+core/manual/comm-idem-ex.maude	core	tests/sample-files-3.0/comm-idem-ex.maude	tests/manual/examples271/comm-idem-ex.maude (same content); tests/sample-files-2.7/comm-idem-ex.maude (same content)
+core/manual/copy-file.maude	core	tests/sample-files-3.0/copy-file.maude	
+core/manual/data-agents-conf.maude	core	tests/sample-files-3.0/data-agents-conf.maude	tests/manual/examples271/data-agents-conf.maude (same content); tests/sample-files-2.7/data-agents-conf.maude (same content)
+core/manual/data-agents-interface.maude	core	tests/sample-files-3.0/data-agents-interface.maude	tests/manual/examples271/data-agents-interface.maude (same content); tests/sample-files-2.7/data-agents-interface.maude (same content)
+core/manual/data-agents.maude	core	tests/sample-files-3.0/data-agents.maude	tests/manual/examples271/data-agents.maude (same content); tests/sample-files-2.7/data-agents.maude (same content)
+core/manual/exclusive-or-mb.maude	core	tests/sample-files-3.0/exclusive-or-mb.maude	
+core/manual/exclusive-or.maude	core	tests/sample-files-3.0/exclusive-or.maude	
+core/manual/factorial-client.maude	core	tests/sample-files-3.0/factorial-client.maude	tests/manual/examples271/factorial-client.maude (same content); tests/sample-files-2.7/factorial-client.maude (same content)
+core/manual/factorial-server.maude	core	tests/sample-files-3.0/factorial-server.maude	tests/manual/examples271/factorial-server.maude (same content); tests/sample-files-2.7/factorial-server.maude (same content)
+core/manual/factorial.maude	core	tests/sample-files-3.0/factorial.maude	tests/manual/examples271/factorial.maude (same content); tests/sample-files-2.7/factorial.maude (same content)
+core/manual/fibonacci.maude	core	tests/sample-files-3.0/fibonacci.maude	tests/manual/examples271/fibonacci.maude (same content); tests/sample-files-2.7/fibonacci.maude (same content)
+core/manual/folding-narrowing-vending-machine.maude	core	tests/sample-files-3.0/folding-narrowing-vending-machine.maude	
+core/manual/format-demo.maude	core	tests/sample-files-3.0/format-demo.maude	tests/manual/examples271/format-demo.maude (same content); tests/sample-files-2.7/format-demo.maude (same content)
+core/manual/hanoi.maude	core	tests/sample-files-3.0/hanoi.maude	
+core/manual/hello.maude	core	tests/sample-files-3.0/hello.maude	
+core/manual/het-list.maude	core	tests/sample-files-3.0/het-list.maude	tests/manual/examples271/het-list.maude (same content); tests/sample-files-2.7/het-list.maude (same content)
+core/manual/http1.0-client.maude	core	tests/sample-files-3.0/http1.0-client.maude	tests/manual/examples271/http1.0-client.maude (same content); tests/sample-files-2.7/http1.0-client.maude (same content)
+core/manual/insertion-sort.maude	core	tests/sample-files-3.0/insertion-sort.maude	
+core/manual/int-gt-3.maude	core	tests/sample-files-3.0/int-gt-3.maude	tests/manual/examples271/int-gt-3.maude (same content); tests/sample-files-2.7/int-gt-3.maude (same content)
+core/manual/iter-example.maude	core	tests/sample-files-3.0/iter-example.maude	tests/manual/examples271/iter-example.maude (same content); tests/sample-files-2.7/iter-example.maude (same content)
+core/manual/iter-mb-exs.maude	core	tests/sample-files-3.0/iter-mb-exs.maude	tests/manual/examples271/iter-mb-exs.maude (same content); tests/sample-files-2.7/iter-mb-exs.maude (same content)
+core/manual/last-append-membership.maude	core	tests/sample-files-3.0/last-append-membership.maude	
+core/manual/lex-pair.maude	core	tests/sample-files-3.0/lex-pair.maude	tests/manual/examples271/lex-pair.maude (same content); tests/sample-files-2.7/lex-pair.maude (same content)
+core/manual/maybe.maude	core	tests/sample-files-3.0/maybe.maude	tests/manual/examples271/maybe.maude (same content); tests/sample-files-2.7/maybe.maude (same content); tests/sample-files-3.0/maybe.fm (same content); tests/manual/examples271/maybe.fm (same content); tests/sample-files-2.7/maybe.fm (same content)
+core/manual/metadata-ex.maude	core	tests/sample-files-3.0/metadata-ex.maude	tests/manual/examples271/metadata-ex.maude (same content); tests/sample-files-2.7/metadata-ex.maude (same content)
+core/manual/metalevel-exs.maude	core	tests/sample-files-3.0/metalevel-exs.maude	tests/manual/examples271/metalevel-exs.maude (same content); tests/sample-files-2.7/metalevel-exs.maude (same content)
+core/manual/metaxmatch-ex.maude	core	tests/sample-files-3.0/metaxmatch-ex.maude	tests/manual/examples271/metaxmatch-ex.maude (same content); tests/sample-files-2.7/metaxmatch-ex.maude (same content)
+core/manual/mini-maude-metainterpreter.maude	core	tests/sample-files-3.0/mini-maude-metainterpreter.maude	
+core/manual/mini-maude-syntax.maude	core	tests/sample-files-3.0/mini-maude-syntax.maude	tests/manual/examples271/mini-maude-syntax.maude (older manual edition)
+core/manual/mini-maude.maude	core	tests/sample-files-3.0/mini-maude.maude	tests/manual/examples271/mini-maude.maude (older manual edition)
+core/manual/monoid.maude	core	tests/sample-files-3.0/monoid.maude	tests/manual/examples271/monoid.maude (same content); tests/sample-files-2.7/monoid.maude (same content)
+core/manual/mutex-check.maude	core	tests/sample-files-3.0/mutex-check.maude	tests/manual/examples271/mutex-check.maude (same content); tests/sample-files-2.7/mutex-check.maude (same content)
+core/manual/mutex-preds.maude	core	tests/sample-files-3.0/mutex-preds.maude	tests/manual/examples271/mutex-preds.maude (same content); tests/sample-files-2.7/mutex-preds.maude (same content)
+core/manual/mutex.maude	core	tests/sample-files-3.0/mutex.maude	tests/manual/examples271/mutex.maude (same content); tests/sample-files-2.7/mutex.maude (same content)
+core/manual/my-set-list.maude	core	tests/sample-files-3.0/my-set-list.maude	tests/manual/examples271/my-set-list.maude (same content); tests/sample-files-2.7/my-set-list.maude (same content)
+core/manual/naive-sorted-nat-list.maude	core	tests/sample-files-3.0/naive-sorted-nat-list.maude	tests/manual/examples271/naive-sorted-nat-list.maude (same content); tests/sample-files-2.7/naive-sorted-nat-list.maude (same content)
+core/manual/narrowing-vending-machine.maude	core	tests/sample-files-3.0/narrowing-vending-machine.maude	tests/manual/examples271/narrowing-vending-machine.fm (older manual edition); tests/sample-files-2.7/narrowing-vending-machine.fm (older manual edition)
+core/manual/nat-list-max.maude	core	tests/sample-files-3.0/nat-list-max.maude	tests/manual/examples271/nat-list-max.maude (same content); tests/sample-files-2.7/nat-list-max.maude (same content)
+core/manual/nat-mset-min.maude	core	tests/sample-files-3.0/nat-mset-min.maude	tests/manual/examples271/nat-mset-min.maude (same content); tests/sample-files-2.7/nat-mset-min.maude (same content)
+core/manual/nat-narrowing.maude	core	tests/sample-files-3.0/nat-narrowing.maude	tests/manual/examples271/nat-narrowing.maude (same content); tests/sample-files-2.7/nat-narrowing.maude (same content)
+core/manual/nat-variant.maude	core	tests/sample-files-3.0/nat-variant.maude	
+core/manual/nat3.maude	core	tests/sample-files-3.0/nat3.maude	tests/manual/examples271/nat3.maude (same content); tests/sample-files-2.7/nat3.maude (same content)
+core/manual/non-associative-ex.maude	core	tests/sample-files-3.0/non-associative-ex.maude	tests/manual/examples271/non-associative-ex.maude (same content); tests/sample-files-2.7/non-associative-ex.maude (same content)
+core/manual/nsposet.maude	core	tests/sample-files-3.0/nsposet.maude	tests/manual/examples271/nsposet.maude (same content); tests/sample-files-2.7/nsposet.maude (same content)
+core/manual/nstoset.maude	core	tests/sample-files-3.0/nstoset.maude	tests/manual/examples271/nstoset.maude (same content); tests/sample-files-2.7/nstoset.maude (same content)
+core/manual/numbers.maude	core	tests/sample-files-3.0/numbers.maude	tests/manual/examples271/numbers.maude (same content); tests/sample-files-2.7/numbers.maude (same content)
+core/manual/o-ticker-factory.maude	core	tests/sample-files-3.0/o-ticker-factory.maude	tests/manual/examples271/o-ticker-factory.maude (same content); tests/sample-files-2.7/o-ticker-factory.maude (same content)
+core/manual/o-ticker.maude	core	tests/sample-files-3.0/o-ticker.maude	tests/manual/examples271/o-ticker.maude (same content); tests/sample-files-2.7/o-ticker.maude (same content)
+core/manual/only-book/234trees.maude	core	tests/sample-files-3.0/only-book/234trees.maude	tests/manual/examples271/only-book/234trees.maude (same content); tests/sample-files-2.7/only-book/234trees.maude (same content)
+core/manual/only-book/abstract-bakery-preds.maude	core	tests/sample-files-3.0/only-book/abstract-bakery-preds.maude	tests/manual/examples271/only-book/abstract-bakery-preds.maude (same content); tests/sample-files-2.7/only-book/abstract-bakery-preds.maude (older manual edition)
+core/manual/only-book/abstract-bakery.maude	core	tests/sample-files-3.0/only-book/abstract-bakery.maude	tests/manual/examples271/only-book/abstract-bakery.maude (same content); tests/sample-files-2.7/only-book/abstract-bakery.maude (older manual edition)
+core/manual/only-book/avl.maude	core	tests/sample-files-3.0/only-book/avl.maude	tests/manual/examples271/only-book/avl.maude (same content); tests/sample-files-2.7/only-book/avl.maude (same content)
+core/manual/only-book/bakery-preds.maude	core	tests/sample-files-3.0/only-book/bakery-preds.maude	tests/manual/examples271/only-book/bakery-preds.maude (same content); tests/sample-files-2.7/only-book/bakery-preds.maude (same content)
+core/manual/only-book/bakery.maude	core	tests/sample-files-3.0/only-book/bakery.maude	tests/manual/examples271/only-book/bakery.maude (same content); tests/sample-files-2.7/only-book/bakery.maude (same content)
+core/manual/only-book/bank-account.maude	core	tests/sample-files-3.0/only-book/bank-account.maude	tests/manual/examples271/only-book/bank-account.maude (same content); tests/sample-files-2.7/only-book/bank-account.maude (same content)
+core/manual/only-book/basic-nat-list.maude	core	tests/sample-files-3.0/only-book/basic-nat-list.maude	tests/manual/examples271/only-book/basic-nat-list.maude (same content); tests/sample-files-2.7/only-book/basic-nat-list.maude (same content)
+core/manual/only-book/basic-nat-mset.maude	core	tests/sample-files-3.0/only-book/basic-nat-mset.maude	tests/manual/examples271/only-book/basic-nat-mset.maude (same content); tests/sample-files-2.7/only-book/basic-nat-mset.maude (same content)
+core/manual/only-book/basic-nat-ne-list.maude	core	tests/sample-files-3.0/only-book/basic-nat-ne-list.maude	tests/manual/examples271/only-book/basic-nat-ne-list.maude (same content); tests/sample-files-2.7/only-book/basic-nat-ne-list.maude (same content)
+core/manual/only-book/basic-nat-set.maude	core	tests/sample-files-3.0/only-book/basic-nat-set.maude	tests/manual/examples271/only-book/basic-nat-set.maude (same content); tests/sample-files-2.7/only-book/basic-nat-set.maude (same content)
+core/manual/only-book/basic-nat-tree.maude	core	tests/sample-files-3.0/only-book/basic-nat-tree.maude	tests/manual/examples271/only-book/basic-nat-tree.maude (same content); tests/sample-files-2.7/only-book/basic-nat-tree.maude (same content)
+core/manual/only-book/basic-nat.maude	core	tests/sample-files-3.0/only-book/basic-nat.maude	tests/manual/examples271/only-book/basic-nat.maude (same content); tests/sample-files-2.7/only-book/basic-nat.maude (same content)
+core/manual/only-book/basic-set.maude	core	tests/sample-files-3.0/only-book/basic-set.maude	tests/manual/examples271/only-book/basic-set.maude (same content); tests/sample-files-2.7/only-book/basic-set.maude (same content)
+core/manual/only-book/bin-tree.maude	core	tests/sample-files-3.0/only-book/bin-tree.maude	tests/manual/examples271/only-book/bin-tree.maude (same content); tests/sample-files-2.7/only-book/bin-tree.maude (same content)
+core/manual/only-book/blackboard.maude	core	tests/sample-files-3.0/only-book/blackboard.maude	tests/manual/examples271/only-book/blackboard.maude (same content); tests/sample-files-2.7/only-book/blackboard.maude (same content)
+core/manual/only-book/blocks-world.maude	core	tests/sample-files-3.0/only-book/blocks-world.maude	tests/manual/examples271/only-book/blocks-world.maude (same content); tests/sample-files-2.7/only-book/blocks-world.maude (same content)
+core/manual/only-book/buffered-socket.maude	core	tests/sample-files-3.0/only-book/buffered-socket.maude	tests/manual/examples271/only-book/buffered-socket.maude (same content); tests/sample-files-2.7/only-book/buffered-socket.maude (same content)
+core/manual/only-book/chess-cover.maude	core	tests/sample-files-3.0/only-book/chess-cover.maude	tests/manual/examples271/only-book/chess-cover.maude (same content); tests/sample-files-2.7/only-book/chess-cover.maude (same content)
+core/manual/only-book/chips.maude	core	tests/sample-files-3.0/only-book/chips.maude	tests/manual/examples271/only-book/chips.maude (same content); tests/sample-files-2.7/only-book/chips.maude (same content)
+core/manual/only-book/deadlock-freedom.maude	core	tests/sample-files-3.0/only-book/deadlock-freedom.maude	tests/manual/examples271/only-book/deadlock-freedom.maude (older manual edition)
+core/manual/only-book/dekker.maude	core	tests/sample-files-3.0/only-book/dekker.maude	tests/manual/examples271/only-book/dekker.maude (same content); tests/sample-files-2.7/only-book/dekker.maude (same content)
+core/manual/only-book/die-hard.maude	core	tests/sample-files-3.0/only-book/die-hard.maude	tests/manual/examples271/only-book/die-hard.maude (same content); tests/sample-files-2.7/only-book/die-hard.maude (same content)
+core/manual/only-book/gen-tree.maude	core	tests/sample-files-3.0/only-book/gen-tree.maude	tests/manual/examples271/only-book/gen-tree.maude (same content); tests/sample-files-2.7/only-book/gen-tree.maude (same content)
+core/manual/only-book/idem-semigroups.maude	core	tests/sample-files-3.0/only-book/idem-semigroups.maude	tests/manual/examples271/only-book/idem-semigroups.maude (same content); tests/sample-files-2.7/only-book/idem-semigroups.maude (same content)
+core/manual/only-book/instrumentation-infrastructure.maude	core	tests/sample-files-3.0/only-book/instrumentation-infrastructure.maude	tests/manual/examples271/only-book/instrumentation-infrastructure.maude (same content); tests/sample-files-2.7/only-book/instrumentation-infrastructure.maude (same content)
+core/manual/only-book/instrumentation-test.maude	core	tests/sample-files-3.0/only-book/instrumentation-test.maude	tests/manual/examples271/only-book/instrumentation-test.maude (same content); tests/sample-files-2.7/only-book/instrumentation-test.maude (same content)
+core/manual/only-book/instrumentation.maude	core	tests/sample-files-3.0/only-book/instrumentation.maude	tests/manual/examples271/only-book/instrumentation.maude (same content); tests/sample-files-2.7/only-book/instrumentation.maude (same content)
+core/manual/only-book/josephus.maude	core	tests/sample-files-3.0/only-book/josephus.maude	tests/manual/examples271/only-book/josephus.maude (same content); tests/sample-files-2.7/only-book/josephus.maude (same content)
+core/manual/only-book/leftist-trees.maude	core	tests/sample-files-3.0/only-book/leftist-trees.maude	
+core/manual/only-book/library-petri-net.maude	core	tests/sample-files-3.0/only-book/library-petri-net.maude	tests/manual/examples271/only-book/library-petri-net.maude (same content); tests/sample-files-2.7/only-book/library-petri-net.maude (same content)
+core/manual/only-book/list-kind.maude	core	tests/sample-files-3.0/only-book/list-kind.maude	tests/manual/examples271/only-book/list-kind.maude (same content); tests/sample-files-2.7/only-book/list-kind.maude (same content)
+core/manual/only-book/maybe.maude	core	tests/sample-files-3.0/only-book/maybe.maude	tests/manual/examples271/only-book/maybe.maude (same content); tests/sample-files-2.7/only-book/maybe.maude (same content)
+core/manual/only-book/mobile-maude-centralized.maude	core	tests/sample-files-3.0/only-book/mobile-maude-centralized.maude	tests/manual/examples271/only-book/mobile-maude-centralized.maude (same content); tests/sample-files-2.7/only-book/mobile-maude-centralized.maude (same content)
+core/manual/only-book/mobile-maude-distributed.maude	core	tests/sample-files-3.0/only-book/mobile-maude-distributed.maude	tests/manual/examples271/only-book/mobile-maude-distributed.maude (same content); tests/sample-files-2.7/only-book/mobile-maude-distributed.maude (same content)
+core/manual/only-book/mobile-maude.maude	core	tests/sample-files-3.0/only-book/mobile-maude.maude	tests/manual/examples271/only-book/mobile-maude.maude (same content); tests/sample-files-2.7/only-book/mobile-maude.maude (same content)
+core/manual/only-book/multiset.maude	core	tests/sample-files-3.0/only-book/multiset.maude	tests/manual/examples271/only-book/multiset.maude (same content); tests/sample-files-2.7/only-book/multiset.maude (same content)
+core/manual/only-book/naive-idem-semigroup.maude	core	tests/sample-files-3.0/only-book/naive-idem-semigroup.maude	tests/manual/examples271/only-book/naive-idem-semigroup.maude (same content); tests/sample-files-2.7/only-book/naive-idem-semigroup.maude (same content)
+core/manual/only-book/nat-pred-kind.maude	core	tests/sample-files-3.0/only-book/nat-pred-kind.maude	tests/manual/examples271/only-book/nat-pred-kind.maude (same content); tests/sample-files-2.7/only-book/nat-pred-kind.maude (same content)
+core/manual/only-book/nat-pred-sub.maude	core	tests/sample-files-3.0/only-book/nat-pred-sub.maude	tests/manual/examples271/only-book/nat-pred-sub.maude (same content); tests/sample-files-2.7/only-book/nat-pred-sub.maude (same content)
+core/manual/only-book/nat-pred-super.maude	core	tests/sample-files-3.0/only-book/nat-pred-super.maude	tests/manual/examples271/only-book/nat-pred-super.maude (same content); tests/sample-files-2.7/only-book/nat-pred-super.maude (same content)
+core/manual/only-book/nsposet.maude	core	tests/sample-files-3.0/only-book/nsposet.maude	tests/manual/examples271/only-book/nsposet.maude (same content); tests/sample-files-2.7/only-book/nsposet.maude (same content)
+core/manual/only-book/nstoset.maude	core	tests/sample-files-3.0/only-book/nstoset.maude	tests/manual/examples271/only-book/nstoset.maude (same content); tests/sample-files-2.7/only-book/nstoset.maude (same content)
+core/manual/only-book/peano-int.maude	core	tests/sample-files-3.0/only-book/peano-int.maude	tests/manual/examples271/only-book/peano-int.maude (same content); tests/sample-files-2.7/only-book/peano-int.maude (same content)
+core/manual/only-book/peano-nat.maude	core	tests/sample-files-3.0/only-book/peano-nat.maude	tests/manual/examples271/only-book/peano-nat.maude (same content); tests/sample-files-2.7/only-book/peano-nat.maude (same content); tests/sample-files-3.0/only-book/peano-nat.fm (same content); tests/manual/examples271/only-book/peano-nat.fm (same content); tests/sample-files-2.7/only-book/peano-nat.fm (same content)
+core/manual/only-book/peano-rat.maude	core	tests/sample-files-3.0/only-book/peano-rat.maude	tests/manual/examples271/only-book/peano-rat.maude (same content); tests/sample-files-2.7/only-book/peano-rat.maude (same content)
+core/manual/only-book/poset.maude	core	tests/sample-files-3.0/only-book/poset.maude	tests/manual/examples271/only-book/poset.maude (same content); tests/sample-files-2.7/only-book/poset.maude (same content)
+core/manual/only-book/printers-buyer.maude	core	tests/sample-files-3.0/only-book/printers-buyer.maude	tests/manual/examples271/only-book/printers-buyer.maude (same content); tests/sample-files-2.7/only-book/printers-buyer.maude (same content)
+core/manual/only-book/printers-check.maude	core	tests/sample-files-3.0/only-book/printers-check.maude	tests/manual/examples271/only-book/printers-check.maude (same content); tests/sample-files-2.7/only-book/printers-check.maude (same content)
+core/manual/only-book/printers-erew1.maude	core	tests/sample-files-3.0/only-book/printers-erew1.maude	tests/manual/examples271/only-book/printers-erew1.maude (same content); tests/sample-files-2.7/only-book/printers-erew1.maude (same content)
+core/manual/only-book/printers-erew2.maude	core	tests/sample-files-3.0/only-book/printers-erew2.maude	tests/manual/examples271/only-book/printers-erew2.maude (same content); tests/sample-files-2.7/only-book/printers-erew2.maude (same content)
+core/manual/only-book/printers-erew3.maude	core	tests/sample-files-3.0/only-book/printers-erew3.maude	tests/manual/examples271/only-book/printers-erew3.maude (same content); tests/sample-files-2.7/only-book/printers-erew3.maude (same content)
+core/manual/only-book/printers-seller.maude	core	tests/sample-files-3.0/only-book/printers-seller.maude	tests/manual/examples271/only-book/printers-seller.maude (same content); tests/sample-files-2.7/only-book/printers-seller.maude (same content)
+core/manual/only-book/printers.maude	core	tests/sample-files-3.0/only-book/printers.maude	tests/manual/examples271/only-book/printers.maude (same content); tests/sample-files-2.7/only-book/printers.maude (same content)
+core/manual/only-book/priority-pair.maude	core	tests/sample-files-3.0/only-book/priority-pair.maude	tests/manual/examples271/only-book/priority-pair.maude (same content); tests/sample-files-2.7/only-book/priority-pair.maude (same content)
+core/manual/only-book/priority-queue.maude	core	tests/sample-files-3.0/only-book/priority-queue.maude	tests/manual/examples271/only-book/priority-queue.maude (same content); tests/sample-files-2.7/only-book/priority-queue.maude (same content)
+core/manual/only-book/queue.maude	core	tests/sample-files-3.0/only-book/queue.maude	tests/manual/examples271/only-book/queue.maude (same content); tests/sample-files-2.7/only-book/queue.maude (same content)
+core/manual/only-book/qval.maude	core	tests/sample-files-3.0/only-book/qval.maude	tests/manual/examples271/only-book/qval.maude (same content); tests/sample-files-2.7/only-book/qval.maude (same content)
+core/manual/only-book/rabbit-hop.maude	core	tests/sample-files-3.0/only-book/rabbit-hop.maude	tests/manual/examples271/only-book/rabbit-hop.maude (same content); tests/sample-files-2.7/only-book/rabbit-hop.maude (same content)
+core/manual/only-book/rb-trees.maude	core	tests/sample-files-3.0/only-book/rb-trees.maude	tests/manual/examples271/only-book/rb-trees.maude (same content); tests/sample-files-2.7/only-book/rb-trees.maude (same content)
+core/manual/only-book/recoloring.maude	core	tests/sample-files-3.0/only-book/recoloring.maude	tests/manual/examples271/only-book/recoloring.maude (same content); tests/sample-files-2.7/only-book/recoloring.maude (same content)
+core/manual/only-book/river-crossing-2.maude	core	tests/sample-files-3.0/only-book/river-crossing-2.maude	tests/manual/examples271/only-book/river-crossing-2.maude (same content); tests/sample-files-2.7/only-book/river-crossing-2.maude (same content)
+core/manual/only-book/river-crossing.maude	core	tests/sample-files-3.0/only-book/river-crossing.maude	tests/manual/examples271/only-book/river-crossing.maude (same content); tests/sample-files-2.7/only-book/river-crossing.maude (same content)
+core/manual/only-book/search-tree.maude	core	tests/sample-files-3.0/only-book/search-tree.maude	tests/manual/examples271/only-book/search-tree.maude (same content); tests/sample-files-2.7/only-book/search-tree.maude (same content)
+core/manual/only-book/set-max.maude	core	tests/sample-files-3.0/only-book/set-max.maude	tests/manual/examples271/only-book/set-max.maude (same content); tests/sample-files-2.7/only-book/set-max.maude (same content)
+core/manual/only-book/sorted-list-kind.maude	core	tests/sample-files-3.0/only-book/sorted-list-kind.maude	tests/manual/examples271/only-book/sorted-list-kind.maude (same content); tests/sample-files-2.7/only-book/sorted-list-kind.maude (same content)
+core/manual/only-book/sorted-list.maude	core	tests/sample-files-3.0/only-book/sorted-list.maude	tests/manual/examples271/only-book/sorted-list.maude (same content); tests/sample-files-2.7/only-book/sorted-list.maude (same content)
+core/manual/only-book/sposet.maude	core	tests/sample-files-3.0/only-book/sposet.maude	tests/manual/examples271/only-book/sposet.maude (same content); tests/sample-files-2.7/only-book/sposet.maude (same content)
+core/manual/only-book/stack.maude	core	tests/sample-files-3.0/only-book/stack.maude	tests/manual/examples271/only-book/stack.maude (same content); tests/sample-files-2.7/only-book/stack.maude (same content)
+core/manual/only-book/stoset.maude	core	tests/sample-files-3.0/only-book/stoset.maude	tests/manual/examples271/only-book/stoset.maude (same content); tests/sample-files-2.7/only-book/stoset.maude (same content)
+core/manual/only-book/taoset.maude	core	tests/sample-files-3.0/only-book/taoset.maude	tests/manual/examples271/only-book/taoset.maude (same content); tests/sample-files-2.7/only-book/taoset.maude (same content)
+core/manual/only-book/toset.maude	core	tests/sample-files-3.0/only-book/toset.maude	tests/manual/examples271/only-book/toset.maude (same content); tests/sample-files-2.7/only-book/toset.maude (same content)
+core/manual/only-book/tree-node.maude	core	tests/sample-files-3.0/only-book/tree-node.maude	tests/sample-files-3.0/only-book/tree-node.fm (same content); tests/manual/examples271/only-book/tree-node.fm (same content); tests/sample-files-2.7/only-book/tree-node.fm (same content)
+core/manual/only-book/u2.maude	core	tests/sample-files-3.0/only-book/u2.maude	tests/manual/examples271/only-book/u2.maude (same content); tests/sample-files-2.7/only-book/u2.maude (same content)
+core/manual/only-book/untyped-lambda-calculus.maude	core	tests/sample-files-3.0/only-book/untyped-lambda-calculus.maude	tests/manual/examples271/only-book/untyped-lambda-calculus.maude (same content); tests/sample-files-2.7/only-book/untyped-lambda-calculus.maude (same content)
+core/manual/only-book/view-intasstoset.maude	core	tests/sample-files-3.0/only-book/view-intasstoset.maude	tests/manual/examples271/only-book/view-intasstoset.maude (same content); tests/sample-files-2.7/only-book/view-intasstoset.maude (same content)
+core/manual/only-book/view-intastoset.maude	core	tests/sample-files-3.0/only-book/view-intastoset.maude	tests/manual/examples271/only-book/view-intastoset.maude (same content); tests/sample-files-2.7/only-book/view-intastoset.maude (same content)
+core/manual/only-book/view-intstringastoset.maude	core	tests/sample-files-3.0/only-book/view-intstringastoset.maude	tests/manual/examples271/only-book/view-intstringastoset.maude (same content); tests/sample-files-2.7/only-book/view-intstringastoset.maude (same content)
+core/manual/only-book/view-nat<=.maude	core	tests/sample-files-3.0/only-book/view-nat<=.maude	tests/manual/examples271/only-book/view-nat<=.maude (same content); tests/sample-files-2.7/only-book/view-nat<=.maude (same content)
+core/manual/only-book/view-node.maude	core	tests/sample-files-3.0/only-book/view-node.maude	
+core/manual/only-book/view-nstoset.maude	core	tests/sample-files-3.0/only-book/view-nstoset.maude	tests/manual/examples271/only-book/view-nstoset.maude (same content); tests/sample-files-2.7/only-book/view-nstoset.maude (same content)
+core/manual/only-book/view-string<=.maude	core	tests/sample-files-3.0/only-book/view-string<=.maude	tests/manual/examples271/only-book/view-string<=.maude (same content); tests/sample-files-2.7/only-book/view-string<=.maude (same content)
+core/manual/only-book/view-stringastoset.maude	core	tests/sample-files-3.0/only-book/view-stringastoset.maude	tests/manual/examples271/only-book/view-stringastoset.maude (same content); tests/sample-files-2.7/only-book/view-stringastoset.maude (same content)
+core/manual/only-book/view-toset.maude	core	tests/sample-files-3.0/only-book/view-toset.maude	tests/manual/examples271/only-book/view-toset.maude (same content); tests/sample-files-2.7/only-book/view-toset.maude (same content)
+core/manual/overloading-assoc-warning.maude	core	tests/sample-files-3.0/overloading-assoc-warning.maude	tests/manual/examples271/overloading-assoc-warning.maude (same content); tests/sample-files-2.7/overloading-assoc-warning.maude (same content)
+core/manual/owise-test.maude	core	tests/sample-files-3.0/owise-test.maude	tests/manual/examples271/owise-test.maude (same content); tests/sample-files-2.7/owise-test.maude (same content)
+core/manual/pair.maude	core	tests/sample-files-3.0/pair.maude	tests/manual/examples271/pair.maude (same content); tests/sample-files-2.7/pair.maude (same content)
+core/manual/parsing-ex.maude	core	tests/sample-files-3.0/parsing-ex.maude	tests/manual/examples271/parsing-ex.maude (same content); tests/sample-files-2.7/parsing-ex.maude (same content)
+core/manual/path.maude	core	tests/sample-files-3.0/path.maude	tests/manual/examples271/path.maude (same content); tests/sample-files-2.7/path.maude (same content); tests/sample-files-2.7/path.fm (older manual edition)
+core/manual/polynomial.maude	core	tests/sample-files-3.0/polynomial.maude	tests/manual/examples271/polynomial.maude (same content); tests/sample-files-2.7/polynomial.maude (same content)
+core/manual/poset.maude	core	tests/sample-files-3.0/poset.maude	tests/manual/examples271/poset.maude (same content); tests/sample-files-2.7/poset.maude (same content)
+core/manual/prelim-set.maude	core	tests/sample-files-3.0/prelim-set.maude	tests/manual/examples271/prelim-set.maude (same content); tests/sample-files-2.7/prelim-set.maude (same content)
+core/manual/print-attr-ambiguous.maude	core	tests/sample-files-3.0/print-attr-ambiguous.maude	tests/manual/examples271/print-attr-ambiguous.maude (same content); tests/sample-files-2.7/print-attr-ambiguous.maude (same content)
+core/manual/print-attribute-ex.maude	core	tests/sample-files-3.0/print-attribute-ex.maude	tests/manual/examples271/print-attribute-ex.maude (same content); tests/sample-files-2.7/print-attribute-ex.maude (same content); tests/pruebas/print-attribute-ex.fm (same content)
+core/manual/procs-resources-enabled.maude	core	tests/sample-files-3.0/procs-resources-enabled.maude	tests/manual/examples271/procs-resources-enabled.maude (same content); tests/sample-files-2.7/procs-resources-enabled.maude (same content)
+core/manual/procs-resources.maude	core	tests/sample-files-3.0/procs-resources.maude	tests/manual/examples271/procs-resources.maude (same content); tests/sample-files-2.7/procs-resources.maude (same content)
+core/manual/prolog.maude	core	tests/sample-files-3.0/prolog.maude	
+core/manual/readers-writers-abs.maude	core	tests/sample-files-3.0/readers-writers-abs.maude	tests/manual/examples271/readers-writers-abs.maude (same content); tests/sample-files-2.7/readers-writers-abs.maude (same content)
+core/manual/readers-writers-preds.maude	core	tests/sample-files-3.0/readers-writers-preds.maude	tests/manual/examples271/readers-writers-preds.maude (same content); tests/sample-files-2.7/readers-writers-preds.maude (same content)
+core/manual/readers-writers.maude	core	tests/sample-files-3.0/readers-writers.maude	tests/manual/examples271/readers-writers.maude (same content); tests/sample-files-2.7/readers-writers.maude (same content)
+core/manual/renaming-ex.maude	core	tests/sample-files-3.0/renaming-ex.maude	tests/manual/examples271/renaming-ex.maude (same content); tests/sample-files-2.7/renaming-ex.maude (same content)
+core/manual/renaming-par.maude	core	tests/sample-files-3.0/renaming-par.maude	tests/manual/examples271/renaming-par.maude (same content); tests/sample-files-2.7/renaming-par.maude (same content)
+core/manual/ring.maude	core	tests/sample-files-3.0/ring.maude	tests/manual/examples271/ring.maude (same content); tests/sample-files-2.7/ring.maude (same content)
+core/manual/rot13.maude	core	tests/sample-files-3.0/rot13.maude	
+core/manual/russian-dolls.maude	core	tests/sample-files-3.0/russian-dolls.maude	
+core/manual/sampler.maude	core	tests/sample-files-3.0/sampler.maude	tests/manual/examples271/sampler.maude (same content); tests/sample-files-2.7/sampler.maude (same content)
+core/manual/sat-solver-test.maude	core	tests/sample-files-3.0/sat-solver-test.maude	tests/manual/examples271/sat-solver-test.maude (same content); tests/sample-files-2.7/sat-solver-test.maude (same content)
+core/manual/semiring.maude	core	tests/sample-files-3.0/semiring.maude	tests/manual/examples271/semiring.maude (same content); tests/sample-files-2.7/semiring.maude (same content)
+core/manual/set-list.maude	core	tests/sample-files-3.0/set-list.maude	tests/manual/examples271/set-list.maude (same content); tests/sample-files-2.7/set-list.maude (same content)
+core/manual/set-max.maude	core	tests/sample-files-3.0/set-max.maude	tests/manual/examples271/set-max.maude (same content); tests/sample-files-2.7/set-max.maude (same content)
+core/manual/sieve.maude	core	tests/sample-files-3.0/sieve.maude	tests/manual/examples271/sieve.maude (same content); tests/sample-files-2.7/sieve.maude (same content)
+core/manual/simple-clock.maude	core	tests/sample-files-3.0/simple-clock.maude	tests/manual/examples271/simple-clock.maude (same content); tests/sample-files-2.7/simple-clock.maude (same content)
+core/manual/simple-nat.maude	core	tests/sample-files-3.0/simple-nat.maude	tests/manual/examples271/simple-nat.maude (same content); tests/sample-files-2.7/simple-nat.maude (same content)
+core/manual/simple-vending-machine.maude	core	tests/sample-files-3.0/simple-vending-machine.maude	tests/manual/examples271/simple-vending-machine.maude (same content); tests/sample-files-2.7/simple-vending-machine.maude (same content)
+core/manual/smod-importation.maude	core	tests/sample-files-3.0/smod-importation.maude	
+core/manual/sorted-list.maude	core	tests/sample-files-3.0/sorted-list.maude	tests/manual/examples271/sorted-list.maude (same content); tests/sample-files-2.7/sorted-list.maude (same content)
+core/manual/sorted-nat-list-kind.maude	core	tests/sample-files-3.0/sorted-nat-list-kind.maude	tests/manual/examples271/sorted-nat-list-kind.maude (same content); tests/sample-files-2.7/sorted-nat-list-kind.maude (same content)
+core/manual/sposet.maude	core	tests/sample-files-3.0/sposet.maude	tests/manual/examples271/sposet.maude (same content); tests/sample-files-2.7/sposet.maude (same content)
+core/manual/stoset.maude	core	tests/sample-files-3.0/stoset.maude	tests/manual/examples271/stoset.maude (same content); tests/sample-files-2.7/stoset.maude (same content)
+core/manual/strat-ex.maude	core	tests/sample-files-3.0/strat-ex.maude	tests/manual/examples271/strat-ex.maude (same content); tests/sample-files-2.7/strat-ex.maude (same content)
+core/manual/string-ops.maude	core	tests/sample-files-3.0/string-ops.maude	tests/manual/examples271/string-ops.maude (same content); tests/sample-files-2.7/string-ops.maude (same content)
+core/manual/taoset.maude	core	tests/sample-files-3.0/taoset.maude	tests/manual/examples271/taoset.maude (same content); tests/sample-files-2.7/taoset.maude (same content)
+core/manual/ticker-factory.maude	core	tests/sample-files-3.0/ticker-factory.maude	tests/manual/examples271/ticker-factory.maude (same content); tests/sample-files-2.7/ticker-factory.maude (same content)
+core/manual/ticker.maude	core	tests/sample-files-3.0/ticker.maude	tests/manual/examples271/ticker.maude (same content); tests/sample-files-2.7/ticker.maude (same content)
+core/manual/toset.maude	core	tests/sample-files-3.0/toset.maude	tests/manual/examples271/toset.maude (same content); tests/sample-files-2.7/toset.maude (same content)
+core/manual/unification-ex.maude	core	tests/sample-files-3.0/unification-ex.maude	tests/manual/examples271/unification-ex.maude (same content); tests/sample-files-2.7/unification-ex.maude (same content)
+core/manual/unification-ex1.maude	core	tests/sample-files-3.0/unification-ex1.maude	tests/manual/examples271/unification-ex1.maude (older manual edition)
+core/manual/unification-ex2.maude	core	tests/sample-files-3.0/unification-ex2.maude	tests/manual/examples271/unification-ex2.maude (same content); tests/sample-files-2.7/unification-ex2.maude (same content)
+core/manual/unification-ex3.maude	core	tests/sample-files-3.0/unification-ex3.maude	tests/manual/examples271/unification-ex3.maude (older manual edition)
+core/manual/unification-ex4.maude	core	tests/sample-files-3.0/unification-ex4.maude	
+core/manual/up-down-test.maude	core	tests/sample-files-3.0/up-down-test.maude	tests/manual/examples271/up-down-test.maude (same content); tests/sample-files-2.7/up-down-test.maude (same content)
+core/manual/variant-unification-assoc.maude	core	tests/sample-files-3.0/variant-unification-assoc.maude	
+core/manual/variant-vending-machine.maude	core	tests/sample-files-3.0/variant-vending-machine.maude	
+core/manual/vending-machine-grammar.maude	core	tests/sample-files-3.0/vending-machine-grammar.maude	tests/manual/examples271/vending-machine-grammar.maude (older manual edition)
+core/manual/vending-machine-interface.maude	core	tests/sample-files-3.0/vending-machine-interface.maude	tests/manual/examples271/vending-machine-interface.maude (same content); tests/sample-files-2.7/vending-machine-interface.maude (same content)
+core/manual/vending-machine-io.maude	core	tests/sample-files-3.0/vending-machine-io.maude	
+core/manual/vending-machine-signature.maude	core	tests/sample-files-3.0/vending-machine-signature.maude	tests/manual/examples271/vending-machine-signature.maude (same content); tests/sample-files-2.7/vending-machine-signature.maude (same content)
+core/manual/vending-machine.maude	core	tests/sample-files-3.0/vending-machine.maude	tests/manual/examples271/vending-machine.maude (same content); tests/sample-files-2.7/vending-machine.maude (same content)
+core/manual/view-intasstoset.maude	core	tests/sample-files-3.0/view-intasstoset.maude	tests/manual/examples271/view-intasstoset.maude (same content); tests/sample-files-2.7/view-intasstoset.maude (same content)
+core/manual/view-intastoset.maude	core	tests/sample-files-3.0/view-intastoset.maude	tests/manual/examples271/view-intastoset.maude (same content); tests/sample-files-2.7/view-intastoset.maude (same content); tests/sample-files-3.0/view-intastoset.fm (same content); tests/sample-files-3.0/only-book/view-intastoset.fm (same content); tests/manual/examples271/view-intastoset.fm (same content); tests/manual/examples271/only-book/view-intastoset.fm (same content); tests/sample-files-2.7/view-intastoset.fm (same content); tests/sample-files-2.7/only-book/view-intastoset.fm (same content)
+core/manual/view-natastoset.maude	core	tests/sample-files-3.0/view-natastoset.maude	tests/sample-files-3.0/only-book/view-natastoset.maude (same content); tests/manual/examples271/view-natastoset.maude (same content); tests/manual/examples271/only-book/view-natastoset.maude (same content); tests/sample-files-2.7/view-natastoset.maude (same content); tests/sample-files-2.7/only-book/view-natastoset.maude (same content)
+core/manual/view-poset.maude	core	tests/sample-files-3.0/view-poset.maude	tests/manual/examples271/view-poset.maude (same content); tests/sample-files-2.7/view-poset.maude (same content)
+core/manual/view-posettotoset.maude	core	tests/sample-files-3.0/view-posettotoset.maude	tests/manual/examples271/view-posettotoset.maude (same content); tests/sample-files-2.7/view-posettotoset.maude (same content)
+core/manual/view-ring.maude	core	tests/sample-files-3.0/view-ring.maude	tests/manual/examples271/view-ring.maude (same content); tests/sample-files-2.7/view-ring.maude (same content)
+core/manual/view-ringtorat.maude	core	tests/sample-files-3.0/view-ringtorat.maude	tests/manual/examples271/view-ringtorat.maude (same content); tests/sample-files-2.7/view-ringtorat.maude (same content)
+core/manual/view-sposettoint.maude	core	tests/sample-files-3.0/view-sposettoint.maude	tests/manual/examples271/view-sposettoint.maude (same content); tests/sample-files-2.7/view-sposettoint.maude (same content)
+core/manual/view-stringastoset.maude	core	tests/sample-files-3.0/view-stringastoset.maude	tests/manual/examples271/view-stringastoset.maude (same content); tests/sample-files-2.7/view-stringastoset.maude (same content)
+core/manual/view-toset.maude	core	tests/sample-files-3.0/view-toset.maude	tests/manual/examples271/view-toset.maude (same content); tests/sample-files-2.7/view-toset.maude (same content)
+core/manual/wrong-nat-set.maude	core	tests/sample-files-3.0/wrong-nat-set.maude	tests/manual/examples271/wrong-nat-set.maude (same content); tests/sample-files-2.7/wrong-nat-set.maude (same content)
+core/manual/xmatch-test.maude	core	tests/sample-files-3.0/xmatch-test.maude	tests/manual/examples271/xmatch-test.maude (same content); tests/sample-files-2.7/xmatch-test.maude (same content)
+core/misc/examples-chapter-variants.maude	core	tests/examples-chapter-variants.maude	
+core/pruebas/gen-tree.maude	core	tests/pruebas/gen-tree.maude	
+core/pruebas/imports-in-metamodules.maude	core	tests/pruebas/imports-in-metamodules.maude	
+core/pruebas/list-cons.maude	core	tests/pruebas/list-cons.maude	tests/sample-files-3.0/only-book/list-cons.maude (same content); tests/manual/examples271/only-book/list-cons.maude (same content); tests/sample-files-2.7/only-book/list-cons.maude (same content)
+core/pruebas/lone-assoc-rm-test.maude	core	tests/pruebas/lone-assoc-rm-test.maude	
+core/pruebas/machine-int-test.maude	core	tests/pruebas/machine-int-test.maude	
+core/pruebas/meta-mb.maude	core	tests/pruebas/meta-mb.maude	
+core/pruebas/moch.maude	core	tests/pruebas/moch.maude	
+core/pruebas/more-general.maude	core	tests/pruebas/more-general.maude	
+core/pruebas/parameterization-renaming.maude	core	tests/pruebas/parameterization-renaming.maude	
+core/pruebas/prec-gather-bug.maude	core	tests/pruebas/prec-gather-bug.maude	
+core/pruebas/print-attr-ambiguous.maude	core	tests/pruebas/print-attr-ambiguous.maude	
+core/pruebas/print-attr-nonambiguous.maude	core	tests/pruebas/print-attr-nonambiguous.maude	tests/pruebas/print-attr-nonambiguous.fm (same content)
+core/pruebas/print-attribute.maude	core	tests/pruebas/print-attribute.maude	
+core/pruebas/prueba-xml.maude	core	tests/pruebas/prueba-xml.maude	
+core/pruebas/search_with_vbles.maude	core	tests/pruebas/search_with_vbles.maude	
+core/pruebas/term-set.maude	core	tests/pruebas/term-set.maude	
+core/pruebas/thunif.maude	core	tests/pruebas/thunif.maude	
+core/pruebas/trash.maude	core	tests/pruebas/trash.maude	
+core/pruebas/unification.maude	core	tests/pruebas/unification.maude	
+core/pruebas/universal.maude	core	tests/pruebas/universal.maude	
+core/steven/binding-renaming.maude	core	tests/steven/binding-renaming.maude	
+core/steven/binding-renaming2.maude	core	tests/steven/binding-renaming2.maude	tests/steven/binding-renaming2.fm (same content)
+core/strategies/hanoi-aux.maude	core	tests/strategies/hanoi-aux.maude	tests/strategies/hanoi-aux.fm (same content)
+core/strategies/hanoi-count.maude	core	tests/strategies/hanoi-count.maude	
+core/strategies/hanoi-solve.maude	core	tests/strategies/hanoi-solve.maude	
+core/strategies/hanoi.maude	core	tests/strategies/hanoi.maude	
+core/strategies/insertion-sort.maude	core	tests/strategies/insertion-sort.maude	tests/strategies/insertion-sort.fm (same content)
+core/strategies/queens.maude	core	tests/strategies/queens.maude	
+core/strategies/striv.maude	core	tests/strategies/striv.maude	
+core/strategies/ucm/backtracking.maude	core	tests/strategies/ucm/backtracking.maude	
+core/strategies/ucm/basic-completion/completion-rules.maude	core	tests/strategies/ucm/basic-completion/completion-rules.maude	
+core/strategies/ucm/basic-completion/critical-pairs.maude	core	tests/strategies/ucm/basic-completion/critical-pairs.maude	
+core/strategies/ucm/basic-completion/examples/all-completions-old.maude	core	tests/strategies/ucm/basic-completion/examples/all-completions-old.maude	
+core/strategies/ucm/basic-completion/examples/all-completions.maude	core	tests/strategies/ucm/basic-completion/examples/all-completions.maude	
+core/strategies/ucm/basic-completion/examples/lpo.maude	core	tests/strategies/ucm/basic-completion/examples/lpo.maude	
+core/strategies/ucm/basic-completion/knuth-bendix.maude	core	tests/strategies/ucm/basic-completion/knuth-bendix.maude	
+core/strategies/ucm/basic-completion/old/knuth-bendix.maude	core	tests/strategies/ucm/basic-completion/old/knuth-bendix.maude	
+core/strategies/ucm/bt-graphs.maude	core	tests/strategies/ucm/bt-graphs.maude	
+core/strategies/ucm/bt-labyrinth.maude	core	tests/strategies/ucm/bt-labyrinth.maude	
+core/strategies/ucm/bt-queens.maude	core	tests/strategies/ucm/bt-queens.maude	
+core/strategies/ucm/congruence.maude	core	tests/strategies/ucm/congruence.maude	
+core/strategies/ucm/flatMap.maude	core	tests/strategies/ucm/flatMap.maude	
+core/strategies/ucm/fractals.maude	core	tests/strategies/ucm/fractals.maude	
+core/strategies/ucm/lambda.maude	core	tests/strategies/ucm/lambda.maude	
+core/strategies/ucm/linprog-analysis.maude	core	tests/strategies/ucm/linprog-analysis.maude	
+core/strategies/ucm/linprog-examples.maude	core	tests/strategies/ucm/linprog-examples.maude	
+core/strategies/ucm/linprog.maude	core	tests/strategies/ucm/linprog.maude	
+core/strategies/ucm/recfns.maude	core	tests/strategies/ucm/recfns.maude	
+core/strategies/ucm/wordWrap-examples.maude	core	tests/strategies/ucm/wordWrap-examples.maude	
+core/theory-views/rel-new.maude	core	tests/theory-views/rel-new.maude	
+core/theory-views/rel-new1.maude	core	tests/theory-views/rel-new1.maude	
+fm/bug-reports/Schuetz-Schmuck.fm	fm-parens	tests/bug-reports/Schuetz-Schmuck.fm	
+fm/bug-reports/loadsmod.maude	fm-parens	tests/bug-reports/loadsmod.maude	
+fm/examples/marko.fm	fm-noparens	tests/examples/marko.fm	
+fm/manual/3nat.crc.fm	fm-parens	tests/sample-files-3.0/3nat.crc.fm	tests/sample-files-2.7/3nat.crc.fm (same content)
+fm/manual/account.fm	fm-parens	tests/sample-files-3.0/account.fm	tests/sample-files-2.7/account.fm (same content); tests/manual/examples271/account.fm (older manual edition)
+fm/manual/cell.fm	fm-parens	tests/sample-files-3.0/cell.fm	tests/manual/examples271/cell.fm (same content); tests/sample-files-2.7/cell.fm (same content)
+fm/manual/check-rrobin.fm	fm-parens	tests/sample-files-3.0/check-rrobin.fm	tests/manual/examples271/check-rrobin.fm (same content); tests/sample-files-2.7/check-rrobin.fm (older manual edition)
+fm/manual/extended-rent-a-car-store-test.fm	fm-parens	tests/sample-files-3.0/extended-rent-a-car-store-test.fm	tests/manual/examples271/extended-rent-a-car-store-test.fm (same content); tests/sample-files-2.7/extended-rent-a-car-store-test.fm (same content)
+fm/manual/extended-rent-a-car-store.fm	fm-parens	tests/sample-files-3.0/extended-rent-a-car-store.fm	tests/manual/examples271/extended-rent-a-car-store.fm (older manual edition); tests/sample-files-2.7/extended-rent-a-car-store.fm (older manual edition)
+fm/manual/fibonacci.crc.fm	fm-parens	tests/sample-files-3.0/fibonacci.crc.fm	tests/manual/examples271/fibonacci.crc.fm (same content); tests/sample-files-2.7/fibonacci.crc.fm (same content)
+fm/manual/fibonacci.mtt.fm	fm-parens	tests/sample-files-3.0/fibonacci.mtt.fm	tests/manual/examples271/fibonacci.mtt.fm (same content); tests/sample-files-2.7/fibonacci.mtt.fm (same content)
+fm/manual/generic-set-list.fm	fm-parens	tests/sample-files-3.0/generic-set-list.fm	tests/manual/examples271/generic-set-list.fm (same content); tests/sample-files-2.7/generic-set-list.fm (same content)
+fm/manual/id-unification-example.fm	fm-parens	tests/sample-files-3.0/id-unification-example.fm	tests/manual/examples271/id-unification-example.fm (older manual edition)
+fm/manual/last-append.fm	fm-parens	tests/sample-files-3.0/last-append.fm	tests/manual/examples271/last-append.fm (same content); tests/sample-files-2.7/last-append.fm (older manual edition)
+fm/manual/leftid-unification-example.fm	fm-parens	tests/sample-files-3.0/leftid-unification-example.fm	tests/manual/examples271/leftid-unification-example.fm (same content); tests/sample-files-2.7/leftid-unification-example.fm (same content)
+fm/manual/membership.fm	fm-parens	tests/sample-files-2.7/membership.fm	
+fm/manual/narrowing-vending-machine.fm	fm-parens	tests/sample-files-3.0/narrowing-vending-machine.fm	
+fm/manual/narrowing-vm-notop.fm	fm-noparens	tests/sample-files-2.7/narrowing-vm-notop.fm	
+fm/manual/nat-modulo.fm	fm-parens	tests/sample-files-3.0/nat-modulo.fm	tests/manual/examples271/nat-modulo.fm (same content); tests/sample-files-2.7/nat-modulo.fm (same content)
+fm/manual/nat-plus.fm	fm-parens	tests/sample-files-3.0/nat-plus.fm	tests/manual/examples271/nat-plus.fm (same content); tests/sample-files-2.7/nat-plus.fm (same content)
+fm/manual/nznat#.fm	fm-parens	tests/sample-files-3.0/nznat#.fm	tests/manual/examples271/nznat#.fm (same content); tests/sample-files-2.7/nznat#.fm (same content)
+fm/manual/only-book/8-puzzle.fm	fm-parens	tests/sample-files-3.0/only-book/8-puzzle.fm	tests/manual/examples271/only-book/8-puzzle.fm (older manual edition)
+fm/manual/only-book/abstract-bakery-preds.crchc.fm	fm-parens	tests/sample-files-3.0/only-book/abstract-bakery-preds.crchc.fm	tests/manual/examples271/only-book/abstract-bakery-preds.crchc.fm (same content); tests/sample-files-2.7/only-book/abstract-bakery-preds.crchc.fm (same content)
+fm/manual/only-book/abstract-bakery.crchc.fm	fm-noparens	tests/sample-files-3.0/only-book/abstract-bakery.crchc.fm	tests/manual/examples271/only-book/abstract-bakery.crchc.fm (same content); tests/sample-files-2.7/only-book/abstract-bakery.crchc.fm (same content)
+fm/manual/only-book/bakery-preds.crchc.fm	fm-parens	tests/sample-files-3.0/only-book/bakery-preds.crchc.fm	tests/manual/examples271/only-book/bakery-preds.crchc.fm (same content); tests/sample-files-2.7/only-book/bakery-preds.crchc.fm (same content)
+fm/manual/only-book/bakery.crchc.fm	fm-noparens	tests/sample-files-3.0/only-book/bakery.crchc.fm	tests/manual/examples271/only-book/bakery.crchc.fm (same content); tests/sample-files-2.7/only-book/bakery.crchc.fm (same content)
+fm/manual/only-book/deadlock-free-mod-expr.maude	fm-parens	tests/sample-files-3.0/only-book/deadlock-free-mod-expr.maude	tests/manual/examples271/only-book/deadlock-free-mod-expr.maude (older manual edition); tests/sample-files-2.7/only-book/deadlock-free-mod-expr.maude (older manual edition)
+fm/manual/only-book/df-abstract-bakery-check.fm	fm-parens	tests/sample-files-3.0/only-book/df-abstract-bakery-check.fm	tests/manual/examples271/only-book/df-abstract-bakery-check.fm (same content); tests/sample-files-2.7/only-book/df-abstract-bakery-check.fm (older manual edition)
+fm/manual/only-book/df-abstract-bakery-preds.fm	fm-parens	tests/sample-files-3.0/only-book/df-abstract-bakery-preds.fm	tests/manual/examples271/only-book/df-abstract-bakery-preds.fm (same content); tests/sample-files-2.7/only-book/df-abstract-bakery-preds.fm (older manual edition)
+fm/manual/only-book/df-abstract-bakery.fm	fm-parens	tests/sample-files-3.0/only-book/df-abstract-bakery.fm	tests/manual/examples271/only-book/df-abstract-bakery.fm (same content); tests/sample-files-2.7/only-book/df-abstract-bakery.fm (older manual edition)
+fm/manual/only-book/df-bakery-preds.fm	fm-parens	tests/sample-files-3.0/only-book/df-bakery-preds.fm	tests/manual/examples271/only-book/df-bakery-preds.fm (same content); tests/sample-files-2.7/only-book/df-bakery-preds.fm (older manual edition)
+fm/manual/only-book/df-bakery.fm	fm-parens	tests/sample-files-3.0/only-book/df-bakery.fm	tests/manual/examples271/only-book/df-bakery.fm (same content); tests/sample-files-2.7/only-book/df-bakery.fm (same content)
+fm/manual/only-book/leftist-trees.fm	fm-parens	tests/sample-files-3.0/only-book/leftist-trees.fm	tests/manual/examples271/only-book/leftist-trees.fm (same content); tests/sample-files-2.7/only-book/leftist-trees.fm (same content)
+fm/manual/only-book/oo-blocks-world.fm	fm-parens	tests/sample-files-3.0/only-book/oo-blocks-world.fm	tests/manual/examples271/only-book/oo-blocks-world.fm (same content); tests/sample-files-2.7/only-book/oo-blocks-world.fm (same content)
+fm/manual/only-book/spreadsheet.fm	fm-parens	tests/sample-files-3.0/only-book/spreadsheet.fm	tests/manual/examples271/only-book/spreadsheet.fm (same content); tests/sample-files-2.7/only-book/spreadsheet.fm (same content)
+fm/manual/only-book/spreedsheet-asynch.fm	fm-parens	tests/sample-files-3.0/only-book/spreedsheet-asynch.fm	tests/manual/examples271/only-book/spreedsheet-asynch.fm (same content); tests/sample-files-2.7/only-book/spreedsheet-asynch.fm (same content)
+fm/manual/only-book/unification-command.maude	fm-noparens	tests/sample-files-3.0/only-book/unification-command.maude	tests/manual/examples271/only-book/unification-command.maude (same content); tests/sample-files-2.7/only-book/unification-command.maude (same content)
+fm/manual/only-book/unification.maude	fm-parens	tests/sample-files-3.0/only-book/unification.maude	tests/manual/examples271/only-book/unification.maude (same content); tests/sample-files-2.7/only-book/unification.maude (same content)
+fm/manual/only-book/view-intstringastoset.fm	fm-parens	tests/sample-files-3.0/only-book/view-intstringastoset.fm	tests/manual/examples271/only-book/view-intstringastoset.fm (same content); tests/sample-files-2.7/only-book/view-intstringastoset.fm (same content)
+fm/manual/only-book/view-node.fm	fm-parens	tests/sample-files-3.0/only-book/view-node.fm	tests/manual/examples271/only-book/view-node.fm (same content); tests/sample-files-2.7/only-book/view-node.fm (same content)
+fm/manual/oo-stack.fm	fm-parens	tests/sample-files-3.0/oo-stack.fm	tests/manual/examples271/oo-stack.fm (same content); tests/sample-files-2.7/oo-stack.fm (same content)
+fm/manual/oo-stack2.fm	fm-parens	tests/sample-files-3.0/oo-stack2.fm	tests/manual/examples271/oo-stack2.fm (same content); tests/sample-files-2.7/oo-stack2.fm (same content)
+fm/manual/path.fm	fm-parens	tests/sample-files-3.0/path.fm	tests/manual/examples271/path.fm (same content)
+fm/manual/person-record.fm	fm-parens	tests/sample-files-3.0/person-record.fm	tests/manual/examples271/person-record.fm (same content); tests/sample-files-2.7/person-record.fm (same content)
+fm/manual/pfun.fm	fm-parens	tests/sample-files-3.0/pfun.fm	tests/manual/examples271/pfun.fm (same content); tests/sample-files-2.7/pfun.fm (older manual edition)
+fm/manual/polynomial.fm	fm-parens	tests/sample-files-3.0/polynomial.fm	tests/manual/examples271/polynomial.fm (same content); tests/sample-files-2.7/polynomial.fm (same content)
+fm/manual/power-ex.fm	fm-parens	tests/sample-files-3.0/power-ex.fm	tests/manual/examples271/power-ex.fm (same content); tests/sample-files-2.7/power-ex.fm (same content)
+fm/manual/readers-writers-abs.crchc.fm	fm-parens	tests/sample-files-3.0/readers-writers-abs.crchc.fm	tests/manual/examples271/readers-writers-abs.crchc.fm (same content); tests/sample-files-2.7/readers-writers-abs.crchc.fm (same content)
+fm/manual/readers-writers-preds.crchc.fm	fm-parens	tests/sample-files-3.0/readers-writers-preds.crchc.fm	tests/manual/examples271/readers-writers-preds.crchc.fm (same content); tests/sample-files-2.7/readers-writers-preds.crchc.fm (same content)
+fm/manual/rent-a-car-store-test.fm	fm-parens	tests/sample-files-3.0/rent-a-car-store-test.fm	tests/manual/examples271/rent-a-car-store-test.fm (same content); tests/sample-files-2.7/rent-a-car-store-test.fm (same content)
+fm/manual/rent-a-car-store.fm	fm-parens	tests/sample-files-3.0/rent-a-car-store.fm	tests/manual/examples271/rent-a-car-store.fm (same content); tests/sample-files-2.7/rent-a-car-store.fm (same content)
+fm/manual/rew-seq-extended-rent-a-car-store.fm	fm-parens	tests/sample-files-3.0/rew-seq-extended-rent-a-car-store.fm	tests/manual/examples271/rew-seq-extended-rent-a-car-store.fm (same content); tests/sample-files-2.7/rew-seq-extended-rent-a-car-store.fm (same content)
+fm/manual/rew-seq-rent-a-car-store.fm	fm-parens	tests/sample-files-3.0/rew-seq-rent-a-car-store.fm	tests/manual/examples271/rew-seq-rent-a-car-store.fm (same content); tests/sample-files-2.7/rew-seq-rent-a-car-store.fm (same content)
+fm/manual/rew-seq-test.fm	fm-parens	tests/sample-files-3.0/rew-seq-test.fm	tests/manual/examples271/rew-seq-test.fm (same content); tests/sample-files-2.7/rew-seq-test.fm (same content)
+fm/manual/rew-seq.fm	fm-parens	tests/sample-files-3.0/rew-seq.fm	tests/manual/examples271/rew-seq.fm (same content); tests/sample-files-2.7/rew-seq.fm (same content)
+fm/manual/rightid-unification-example.fm	fm-parens	tests/sample-files-3.0/rightid-unification-example.fm	tests/manual/examples271/rightid-unification-example.fm (same content); tests/sample-files-2.7/rightid-unification-example.fm (same content)
+fm/manual/rrobin.fm	fm-parens	tests/sample-files-3.0/rrobin.fm	tests/manual/examples271/rrobin.fm (same content); tests/sample-files-2.7/rrobin.fm (same content)
+fm/manual/saving-account.fm	fm-parens	tests/sample-files-3.0/saving-account.fm	tests/manual/examples271/saving-account.fm (same content); tests/sample-files-2.7/saving-account.fm (same content)
+fm/manual/set-kind.fm	fm-parens	tests/sample-files-3.0/set-kind.fm	tests/manual/examples271/set-kind.fm (same content); tests/sample-files-2.7/set-kind.fm (older manual edition)
+fm/manual/set-max.fm	fm-parens	tests/sample-files-3.0/set-max.fm	tests/manual/examples271/set-max.fm (same content); tests/sample-files-2.7/set-max.fm (same content)
+fm/manual/sieve.crc.fm	fm-parens	tests/sample-files-3.0/sieve.crc.fm	tests/manual/examples271/sieve.crc.fm (same content); tests/sample-files-2.7/sieve.crc.fm (same content)
+fm/manual/simple-nat.crc.fm	fm-parens	tests/sample-files-3.0/simple-nat.crc.fm	tests/manual/examples271/simple-nat.crc.fm (same content); tests/sample-files-2.7/simple-nat.crc.fm (same content)
+fm/manual/view-5.fm	fm-parens	tests/sample-files-3.0/view-5.fm	tests/manual/examples271/view-5.fm (same content); tests/sample-files-2.7/view-5.fm (same content)
+fm/manual/view-account.fm	fm-parens	tests/sample-files-3.0/view-account.fm	tests/manual/examples271/view-account.fm (same content); tests/sample-files-2.7/view-account.fm (same content)
+fm/manual/view-cid.fm	fm-parens	tests/sample-files-3.0/view-cid.fm	tests/manual/examples271/view-cid.fm (same content); tests/sample-files-2.7/view-cid.fm (same content)
+fm/manual/view-oid.fm	fm-parens	tests/sample-files-3.0/view-oid.fm	tests/manual/examples271/view-oid.fm (same content); tests/sample-files-2.7/view-oid.fm (same content)
+fm/manual/view-ringtorat.fm	fm-parens	tests/sample-files-3.0/view-ringtorat.fm	tests/manual/examples271/view-ringtorat.fm (same content); tests/sample-files-2.7/view-ringtorat.fm (same content)
+fm/manual/view-set.fm	fm-parens	tests/sample-files-3.0/view-set.fm	tests/manual/examples271/view-set.fm (same content); tests/sample-files-2.7/view-set.fm (same content)
+fm/manual/view-substitution.fm	fm-parens	tests/sample-files-3.0/view-substitution.fm	tests/manual/examples271/view-substitution.fm (same content); tests/sample-files-2.7/view-substitution.fm (same content)
+fm/manual/view-toset.fm	fm-parens	tests/sample-files-3.0/view-toset.fm	tests/manual/examples271/view-toset.fm (same content); tests/sample-files-2.7/view-toset.fm (same content)
+fm/manual/view-tuple.fm	fm-parens	tests/sample-files-3.0/view-tuple.fm	tests/manual/examples271/view-tuple.fm (same content); tests/sample-files-2.7/view-tuple.fm (same content)
+fm/misc/examples-chapter-narrowing.fm	fm-parens	tests/examples-chapter-narrowing.fm	
+fm/misc/narrowing.fm	fm-parens	tests/narrowing.fm	
+fm/pruebas/a.fm	fm-parens	tests/pruebas/a.fm	
+fm/pruebas/basic-nat-list.fm	fm-parens	tests/pruebas/basic-nat-list.fm	
+fm/pruebas/builtin-renaming.maude	fm-parens	tests/pruebas/builtin-renaming.maude	
+fm/pruebas/db.fm	fm-parens	tests/pruebas/db.fm	
+fm/pruebas/exa-search.fm	fm-parens	tests/pruebas/exa-search.fm	
+fm/pruebas/gen-tree.fm	fm-parens	tests/pruebas/gen-tree.fm	
+fm/pruebas/getVariants-my-nat-set.fm	fm-noparens	tests/pruebas/getVariants-my-nat-set.fm	
+fm/pruebas/getVariants-my-nat.fm	fm-noparens	tests/pruebas/getVariants-my-nat.fm	
+fm/pruebas/id-rm-test.fm	fm-parens	tests/pruebas/id-rm-test.fm	
+fm/pruebas/list-test.fm	fm-parens	tests/pruebas/list-test.fm	
+fm/pruebas/load-command-2.fm	fm-parens	tests/pruebas/load-command-2.fm	
+fm/pruebas/load-command-owise-metadata.fm	fm-parens	tests/pruebas/load-command-owise-metadata.fm	
+fm/pruebas/load-command.fm	fm-parens	tests/pruebas/load-command.fm	
+fm/pruebas/machine-int-test.fm	fm-parens	tests/pruebas/machine-int-test.fm	
+fm/pruebas/machine-search.fm	fm-parens	tests/pruebas/machine-search.fm	
+fm/pruebas/mb-label.fm	fm-parens	tests/pruebas/mb-label.fm	
+fm/pruebas/mb-test.maude	fm-parens	tests/pruebas/mb-test.maude	
+fm/pruebas/ocl.maude	fm-parens	tests/pruebas/ocl.maude	
+fm/pruebas/pita.fm	fm-parens	tests/pruebas/pita.fm	
+fm/pruebas/print-attr-ambiguous.fm	fm-parens	tests/pruebas/print-attr-ambiguous.fm	
+fm/pruebas/renombramiento-ops-parciales.fm	fm-parens	tests/pruebas/renombramiento-ops-parciales.fm	
+fm/pruebas/search-commands.fm	fm-parens	tests/pruebas/search-commands.fm	
+fm/pruebas/search_such_that_bool.maude	fm-parens	tests/pruebas/search_such_that_bool.maude	
+fm/pruebas/serbanuta.fm	fm-parens	tests/pruebas/serbanuta.fm	
+fm/pruebas/show-all-full-maude.fm	fm-parens	tests/pruebas/show-all-full-maude.fm	
+fm/pruebas/summation-core-maude-modules.fm	fm-parens	tests/pruebas/summation-core-maude-modules.fm	
+fm/pruebas/triple-list.fm	fm-parens	tests/pruebas/triple-list.fm	
+fm/pruebas/unification.fm	fm-parens	tests/pruebas/unification.fm	
+fm/pruebas/vistas-parametrizadas.fm	fm-parens	tests/pruebas/vistas-parametrizadas.fm	
+fm/sample-files-fm3.2/hanoi.fm	fm-parens	tests/sample-files-fm3.2/hanoi.fm	
+fm/steven/binding-renaming.fm	fm-parens	tests/steven/binding-renaming.fm	
+fm/steven/pc.fm	fm-parens	tests/steven/pc.fm	
+fm/strategies/hanoi-count.fm	fm-parens	tests/strategies/hanoi-count.fm	
+fm/strategies/hanoi-solve.fm	fm-parens	tests/strategies/hanoi-solve.fm	
+fm/strategies/hanoi.fm	fm-parens	tests/strategies/hanoi.fm	
+fm/strategies/hanoi2.fm	fm-parens	tests/strategies/hanoi2.fm	
+fm/strategies/insertion-sort-alt.fm	fm-parens	tests/strategies/insertion-sort-alt.fm	
+fm/strategies/prolog.fm	fm-parens	tests/strategies/prolog.fm	
+fm/strategies/queens.fm	fm-parens	tests/strategies/queens.fm	
+fm/strategies/strats.fm	fm-parens	tests/strategies/strats.fm	
+fm/strategies/striv.fm	fm-parens	tests/strategies/striv.fm	
+fm/strategies/ucm/15puzzle.fm	fm-parens	tests/strategies/ucm/15puzzle.fm	
+fm/strategies/ucm/ATMNetwork.fm	fm-parens	tests/strategies/ucm/ATMNetwork.fm	
+fm/strategies/ucm/basic-completion/ANS-completion.maude	fm-parens	tests/strategies/ucm/basic-completion/ANS-completion.maude	
+fm/strategies/ucm/basic-completion/N-completion.maude	fm-parens	tests/strategies/ucm/basic-completion/N-completion.maude	
+fm/strategies/ucm/basic-completion/S-completion.maude	fm-parens	tests/strategies/ucm/basic-completion/S-completion.maude	
+fm/strategies/ucm/basic-completion/examples/example-0.fm	fm-parens	tests/strategies/ucm/basic-completion/examples/example-0.fm	
+fm/strategies/ucm/basic-completion/examples/example-6.2.7.fm	fm-parens	tests/strategies/ucm/basic-completion/examples/example-6.2.7.fm	
+fm/strategies/ucm/basic-completion/examples/example-7.1.1.fm	fm-parens	tests/strategies/ucm/basic-completion/examples/example-7.1.1.fm	
+fm/strategies/ucm/basic-completion/examples/example-7.2.6.fm	fm-parens	tests/strategies/ucm/basic-completion/examples/example-7.2.6.fm	
+fm/strategies/ucm/basic-completion/examples/example-ex7.8.fm	fm-parens	tests/strategies/ucm/basic-completion/examples/example-ex7.8.fm	
+fm/strategies/ucm/basic-completion/examples/example-groups.fm	fm-parens	tests/strategies/ucm/basic-completion/examples/example-groups.fm	
+fm/strategies/ucm/basic-completion/examples/follow-deductions.fm	fm-parens	tests/strategies/ucm/basic-completion/examples/follow-deductions.fm	
+fm/strategies/ucm/basic-completion/old/ANS-completion.maude	fm-parens	tests/strategies/ucm/basic-completion/old/ANS-completion.maude	
+fm/strategies/ucm/basic-completion/old/N-completion.maude	fm-parens	tests/strategies/ucm/basic-completion/old/N-completion.maude	
+fm/strategies/ucm/basic-completion/old/S-completion.maude	fm-parens	tests/strategies/ucm/basic-completion/old/S-completion.maude	
+fm/strategies/ucm/blackboard.fm	fm-parens	tests/strategies/ucm/blackboard.fm	
+fm/strategies/ucm/ccs2.fm	fm-parens	tests/strategies/ucm/ccs2.fm	
+fm/strategies/ucm/congruence.fm	fm-parens	tests/strategies/ucm/congruence.fm	
+fm/strategies/ucm/hanoi.fm	fm-parens	tests/strategies/ucm/hanoi.fm	
+fm/strategies/ucm/insertion-sort.fm	fm-parens	tests/strategies/ucm/insertion-sort.fm	
+fm/strategies/ucm/prolog.fm	fm-parens	tests/strategies/ucm/prolog.fm	
+fm/strategies/ucm/rivercrossing.fm	fm-parens	tests/strategies/ucm/rivercrossing.fm	
+fm/strategies/ucm/wordWrap.maude	fm-parens	tests/strategies/ucm/wordWrap.maude	

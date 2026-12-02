@@ -12,12 +12,12 @@
   eq size(nil) = 0 .
  endfm)
 
-(view List`{String`} from TRIV to LIST{String} is
-  sort Elt to List{String} .
+(view List{X :: TRIV} from TRIV to LIST{X} is
+  sort Elt to List{X} .
  endv)
 
 (fmod STRING-LIST-SET is
-  pr SET{List`{String`}} .
+  pr SET{List{String}} .
  endfm)
 
 (red | ("foo", "foo" "bar", "foo" "bar" "baz") | .)

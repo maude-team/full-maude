@@ -1,0 +1,40 @@
+  ---- from the book All About Maude
+  ---- from the Maude Manual
+  ---- by the Maude team + Santiago Escobar
+
+mod NARROWING-VM-NOTOP is 
+    sorts Coin Item Marking Money State . 
+    subsort Coin < Money .
+    op empty : -> Money .
+    op __ : Money Money -> Money [assoc comm id: empty] . 
+    subsort Money Item < Marking . 
+    op __ : Marking Marking -> Marking [assoc comm id: empty] . 
+    subsort Marking < State .
+    ops $ q : -> Coin . ops a c : -> Item . 
+    var M : Marking .
+    rl [buy-c] : $ => c [narrowing] . 
+    rl [buy-a] : $ => a q [narrowing] . 
+    eq [change]: q q q q = $ [variant] . 
+endm
+
+mod NARROWING-VM-NOTOP-COHERENT is
+    sorts Coin Item Marking Money State . 
+    subsort Coin < Money .
+    op empty : -> Money .
+    op __ : Money Money -> Money [assoc comm id: empty] .
+    subsort Money Item < Marking .
+    op __ : Marking Marking -> Marking [assoc comm id: empty] .
+    subsort Marking < State .
+    ops $ q : -> Coin . ops a c : -> Item . var M : [Marking] .
+    rl [buy-c] : M $ => M c [narrowing] .
+    rl [buy-a] : M $ => M a q [narrowing] .
+    eq [change]: q q q q M = $ M [variant] .
+endm
+
+---- The searches of this spec used metaParamodulationSearch, which Full
+---- Maude 3.6 no longer has.  Core Maude's narrowing (metaNarrowingSearch,
+---- vu-narrow) does not narrow at variable positions, so it cannot search from
+---- the variable M:Money as paramodulation did; only the ax-coherence
+---- completion of the module is checked.
+
+red in FULL-MAUDE : axCohComplete(upModule('NARROWING-VM-NOTOP, false)) .

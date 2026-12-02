@@ -1,0 +1,79 @@
+\documentclass{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{alltt}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{latexsym}
+\usepackage[textsize=tiny]{todonotes}
+\setlength{\marginparwidth}{4cm}
+%\setlength{\marginparsep}{0.01cm}
+\usepackage{listings}
+\usepackage{amsfonts}
+\usepackage{stmaryrd}
+\usepackage[all]{xy}
+
+
+%%% For numbered subsubsections:
+\setcounter{secnumdepth}{3}
+
+
+% If you use the hyperref package, please uncomment the following two lines
+% to display URLs in blue roman font according to Springer's eBook style:
+\usepackage{color}
+\definecolor{amethyst}{rgb}{0.6, 0.4, 0.8}
+\definecolor{auburn}{rgb}{0.43, 0.21, 0.1}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\newcommand{\blaa}[1]{\textcolor{blue}{#1}}
+\newcommand{\roed}[1]{\textcolor{red}{#1}}
+\newcommand{\green}[1]{\textcolor{darkred}{#1}}
+\newcommand{\lila}[1]{\textcolor{amethyst}{#1}}
+\newcommand{\brun}[1]{\textcolor{auburn}{#1}}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\highlight}[1]{\red{\texttt{#1}}}
+
+\newcommand{\peter}[1]{}
+%\newcommand{\peter}[1]{\textcolor{red}{\textbf{Peter: }#1}}
+
+%\newcommand{\po}[1]{\textcolor{blue}{{\bf [[Peter:} #1\textbf{]]}}}
+%\newcommand{\co}[1]{\textcolor{red}{{\bf [[Carlos} #1\textbf{]]}}}
+
+\newcommand{\noteC}[3]{\todo[inline,size=\scriptsize,color=#1]{\texttt{\color{white} #2: #3}}}
+
+\newcommand\co[1]{\noteC{orange}{CO}{#1}}
+\newcommand\po[1]{\noteC{blue}{PO}{#1}}
+\newcommand\kb[1]{\noteC{amethyst!50}{KB}{#1}}
+
+\newcommand{\Ell}{\mathcal{L}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+
+
+
+
+%\newcommand{\kb}[1]{
+%\begin{center}\begin{mdframed}[backgroundcolor=green!20]
+%{\bf Kyungmin:} #1
+%\end{mdframed}
+%\end{center}}
+
+\begin{document}
+
+
+\title{A Canonical Form for \\ Module Expressions in Maude}
+\author{Francisco Dur\'{a}n\inst{1} \and Jos\'e Meseguer\inst{2}} 
+\institute{Universidad de M\'{a}laga, Spain \and University of Illinois, Urbana-Champaign, USA}
+
+
+\maketitle
+
+\input{can-notes.tex}
+
+
+
+\bibliographystyle{splncs04}
+\bibliography{tex}
+
+\end{document}
+

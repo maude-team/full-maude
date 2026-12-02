@@ -1,0 +1,20 @@
+fmod ON-THE-FLY is
+  sort Nat .
+  ops 0 1 : -> Nat [ctor] .
+  op f : Nat Nat -> Nat .
+  op g : [Nat] -> Nat .
+  op h : Nat -> Nat .
+  var D : Nat .
+  ---- accepted: reused without sort in the lefthand side
+  eq f(X:Nat, X) = 0 .
+  ---- accepted: reused without sort in the righthand side
+  eq h(W:Nat) = f(W, W) .
+  ---- accepted: declared variable in the condition
+  ceq f(D, 1) = 1 if D = 0 .
+  ---- accepted: sort repeated in the condition
+  ceq h(V:Nat) = 1 if V:Nat = 1 .
+  ---- REJECTED by Full Maude 3.6: reused without sort in the condition
+  ceq f(Y:Nat, 0) = 0 if Y = 1 .
+  ---- REJECTED too, with a kind
+  ceq g(f(Z:[Nat], 0)) = 0 if Z = 1 .
+endfm

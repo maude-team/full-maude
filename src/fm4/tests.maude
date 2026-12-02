@@ -1,0 +1,4 @@
+load ../../tests/pruebas/id-rm-test.fm 
+load ../../tests/pruebas/basic-nat-list.fm
+load ../../tests/pruebas/db.fm
+load ../../tests/pruebas/exa-search.fm

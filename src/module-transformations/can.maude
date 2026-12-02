@@ -1,0 +1,477 @@
+fmod 0 is
+  pr MODULE-TRANSFORMER .
+  pr META-MODULE .
+
+  vars MN : Qid .
+  vars ML : ModuleList .
+  vars QL : QidList .
+  vars M : Module .
+
+  op mt : ModuleList QidList -> TransformResult .
+  eq mt(M, nil)
+   = if M :: FTheory 
+     then {fmod 'dummy{'X :: getName(M)} is nil sorts none . none none none none endfm, 
+           nil} 
+     else if M :: STheory 
+          then {mod 'dummy{'X :: getName(M)} is nil sorts none . none none none none none endm, 
+                nil} 
+          else {nil, warning("Nonvalid parameter.")} 
+          fi
+     fi .
+----  eq mt(nil, MN)
+----   = {fmod 'dummy{'X :: MN} is nil sorts none . none none none none endfm, 
+----      nil} .
+  eq mt(ML, QL) = {nil, warning("Invalid arguments")} [owise] .
+endfm
+
+make MTTOSET{X :: TOTAL-ORDER} is 0[TOTAL-ORDER]{X} endm
+---- make FOO is 0[BAR]{X} endm
+
+fmod MTV is
+  pr VIEW-GENERATOR .
+
+  vars Q F F' : Qid .
+  vars QL : QidList .
+  vars ML : ModuleList .
+  vars MEL : ModuleExpressionList .
+  vars S S' : Sort .
+  vars SMS : SortMappingSet .
+  vars OMS : OpMappingSet .
+  vars StMS : StratMappingSet .
+
+  op mkView : ModuleList QidList ModuleExpressionList -> ViewResult .
+  ceq mkView(nil, Q, MEL)
+    = {view qid("V" + string(getName(upView(Q)))) { 'X :: getTo(upView(Q)) }
+         from getFrom(upView(Q))
+         to '0[empty](getTo(upView(Q))){'X}
+         is qualify(getSortMappings(upView(Q)), 'X) ---- We should qualify only sorts coming from the "theory part"
+            qualify(getOpMappings(upView(Q)), 'X)
+            qualify(getStratMappings(upView(Q)), 'X)
+       endv,
+       nil}
+    if upView(Q) : View .
+  eq mkView(ML, QL, MEL)
+   = {nil, warning("Nonvalid arguments")} .
+
+  ---- An additional SortSet arg would specify which sorts to rename
+  op qualify : SortMappingSet Qid -> SortMappingSet .
+  eq qualify(sort S to S' . SMS, Q)
+   = sort S to qid(string(Q) + "$" + string(S')) . 
+     qualify(SMS, Q) .
+  eq qualify((none).SortMappingSet, Q) = (none).SortMappingSet .
+
+  op qualify : OpMappingSet Qid -> OpMappingSet .
+  eq qualify(op F to F' . OMS, Q)
+    = op F to F' . qualify(OMS, Q) .
+---- TODO:  eq qualify(op F : TyL -> Ty to F' . OMS, Q)
+---- TODO:    = ...
+---- TODO:  eq qualify(op T to term T' . OMS, Q)
+---- TODO:    = ... 
+  eq qualify((none).OpMappingSet, Q) = (none).OpMappingSet .
+
+  op qualify : StratMappingSet Qid -> StratMappingSet .
+  eq qualify(strat F to F' . StMS, Q)
+    = strat F to F' . qualify(StMS, Q) .
+---- TODO:  eq qualify(strat F : TyL @ Ty to F' . StMS, Q)
+---- TODO:    = ...
+---- TODO:  eq qualify(strat CS to expr St . StMS, Q)
+---- TODO:    = ... 
+  eq qualify((none).StratMappingSet, Q) = (none).StratMappingSet .
+endfm 
+
+---- fmod SORTING{X :: TOTAL-PREORDER} is 
+----   ---- pr LIST{TOTAL-PREORDER}{X} .
+----   pr LIST{can(TOTAL-PREORDER){X}} .
+---- endfm
+---- 
+---- fmod SORTING{X :: TOTAL-ORDER} is 
+----   ---- pr LIST{TOTAL-PREORDER}{TOTAL-ORDER}{X} .
+----   pr LIST{can(TOTAL-PREORDER){can(TOTAL-ORDER){X}}} .
+---- endfm
+
+fmod MODULE-EXPRESSION-CANONIZATION is
+  pr MODULE-TRANSFORMER .
+  pr VIEW-GENERATOR .
+ 
+  sort ViewSet .
+  subsort View < ViewSet .
+  op mtVS : -> ViewSet .
+  op _&_ : ViewSet ViewSet -> ViewSet [assoc comm id: mtVS] .
+
+  sort HeaderList .
+  subsort Header < HeaderList .
+  op nilHL : -> HeaderList .
+  op _|_ : HeaderList HeaderList -> HeaderList [assoc id: nilHL prec 42] .
+
+  vars MN X X' X'' : Qid .
+  vars ME ME' ME'' ME''' : ModuleExpression .
+  vars MEL : ModuleExpressionList .
+  vars PDL PDL' : ParameterDeclList .
+  vars VS VS' : ViewSet .
+  vars RS : RenamingSet .
+  vars PL PL' PL'' PL''' : ParameterList .
+  vars HL HL' : HeaderList .
+  vars SMS SMS' : SortMappingSet .
+  vars OMS OMS' : OpMappingSet .
+  vars StMS StMS' : StratMappingSet .
+  vars VE : ViewExpression .
+
+  ---- checks whether the mod expr is an instantiation
+  op instantiation : ModuleExpression -> Bool .
+  eq instantiation(ME{PL}) = true .
+  eq instantiation(ME) = false [owise] .
+
+  ---- If ME is a parameterized module, parameters(ME, HL) returns
+  ---- its parameter declaration list in HL
+  op parameters : ModuleExpression HeaderList -> [ParameterDeclList] .
+  eq parameters(ME, (HL | ME{PDL} | HL')) = PDL .
+
+  op can : ModuleExpression ---- module expression to canonizate
+           HeaderList ---- Headers of all modules in the db
+           ParameterDeclList ---- Parameters of the module in which the expr is being evaluated
+           ViewSet ---- Views in the db 
+           -> ModuleExpression .
+  op canNI : ModuleExpression ---- module expression without pars
+           ParameterDeclList ---- parameters of the mod expr
+           ParameterList ---- params to be processed
+           ParameterList ---- params already processed
+           HeaderList ---- Headers of all modules in the db
+           ParameterDeclList ---- Parameters of the module in which the expr is being evaluated
+           ViewSet ---- Views in the db 
+           -> ModuleExpression .
+  op canI : ModuleExpression ---- module expression without pars
+           ParameterList ---- params to be processed
+           ParameterList ---- params already processed
+           ParameterList ---- params to be processed
+           HeaderList ---- Headers of all modules in the db
+           ParameterDeclList ---- Parameters of the module in which the expr is being evaluated
+           ViewSet ---- Views in the db 
+           -> ModuleExpression .
+
+  ceq can(ME{PL}, HL, PDL, VS)
+   = canNI(ME, parameters(ME, HL), PL, empty, HL, PDL, VS)
+   if not instantiation(ME) . 
+  eq can(ME{PL}{PL'}, HL, PDL, VS)
+   = canI(ME, PL, empty, PL', HL, PDL, VS) . 
+  eq can(ME + ME', HL, PDL, VS)
+   = can(ME, HL, PDL, VS) + can(ME', HL, PDL, VS) .
+  eq can(ME * (RS), HL, PDL, VS)
+   = can(ME, HL, PDL, VS) * (RS) .
+  eq can(MN, HL, PDL, VS) = MN .
+
+  eq canNI(ME, 
+       (X :: ME', PDL), ---- params of ME
+       (VE, PL), ---- actual params to be processed
+       PL', ---- actual params already processed
+       HL, ---- headers of all mods in the db
+       PDL', ---- params of the mod in which the expr is being evaluated
+       ---- (view VE from ME' to ME'' is SMS OMS StMS endv & VS)
+       VS) ---- VE may need to be evaluated
+   ---- A simple view 
+   ---- - VE is a view expression, which may need to be evaluated, 
+   ---- - ME' is the source theory of ME, 
+   ---- - ME'' is a module, not a theory (not possible)
+   = canNI(ME, PDL, PL, (PL', VE), HL, PDL', VS) .
+       ---- (view VE from ME' to ME'' is SMS OMS StMS endv & VS) 
+   ---- if not upModule(ME'', false) :: STheory . ---- if a theory it should be instantiated
+  eq canNI(ME, PDL, empty, PL, HL, PDL', VS) 
+   = can(ME, HL, PDL', VS) { PL } .
+
+  ceq canI(ME, 
+       (X', PL), ---- actual params to be processed
+       PL', ---- actual params already processed
+       (VE, PL''), ---- actual params to be processed
+       HL, ---- headers of all mods in the db
+       PDL, ---- params of the mod in which the expr is being evaluated
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   ---- A view of the form LIST{TOSET}{NatAsToset}
+   ---- - X' is theory view, 
+   ---- - VE is a regular view, which may need to be evaluated
+   ---- - ME'' is the target theory of X' and the source of VE
+   = canI(ME, PL, (PL', 'can['empty](X'){VE}), PL'', HL, PDL, 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   if upModule(ME'', false) :: STheory .
+  ceq canI(ME, 
+       (X', PL), ---- actual params to be processed
+       PL', ---- actual params already processed
+       (X'', PL''), ---- actual params to be processed
+       HL, ---- headers of all mods in the db
+       (PDL, X'' :: ME'', PDL'), ---- params of the mod
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   ---- A view of the form LIST{TOSET}{NatAsToset}
+   ---- - X' is theory view, 
+   ---- - X'' is a parameter of the module, 
+   ---- - ME'' is the target theory of X' and parameter labeled X''
+   = canI(ME, PL, (PL', 'can['empty](X'){X''}), PL'', HL, 
+       (PDL, X'' :: ME'', PDL'), 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   if upModule(ME'', false) :: STheory .
+  eq canI(ME, 
+       (X', PL), ---- actual params to be processed
+       PL', ---- actual params already processed
+       PL'', ---- actual params to be processed
+       HL, ---- headers of all mods in the db
+       (PDL, X' :: ME', PDL'), ---- params of the mod
+       VS) 
+   ---- A view of the form LIST{TOSET}{NatAsToset}
+   ---- - X' is a parameter of the module, 
+   = canI(ME, PL, (PL', X'), PL'', HL, 
+       (PDL, X' :: ME', PDL'), 
+       VS) .
+  eq canI(ME, empty, PL, empty, HL, PDL, VS) 
+   = can(ME{PL}, HL, PDL, VS) .
+
+  op MDB : -> HeaderList .
+  eq MDB 
+   = 'LIST{'X :: 'TRIV} |
+     'TUPLE{'X :: 'TRIV, 'Y :: 'TRIV} |
+     'NAT .
+  op VDB : -> ViewSet .
+  eq VDB 
+   = view 'Nat from 'TRIV to 'NAT is sort 'Elt to 'Nat . none none endv &
+     view 'Bool from 'TRIV to 'BOOL is sort 'Elt to 'Bool . none none endv &
+     view 'TOTAL-ORDER from 'TRIV to 'TOTAL-ORDER is sort 'Elt to 'Elt . none none endv & 
+     view 'TOTAL-PREORDER from 'TRIV to 'TOTAL-PREORDER is sort 'Elt to 'Elt . none none endv & 
+     view 'TOTAL-PREORDER-ORDER from 'TOTAL-PREORDER to 'TOTAL-ORDER is sort 'Elt to 'Elt . none none endv & 
+     view 'NatAsToset from 'TOTAL-ORDER to 'NAT is sort 'Elt to 'Nat . none none endv &
+     view 'List{'X :: 'TRIV} from 'TRIV to 'LIST{'X} is sort 'Elt to 'List`{'X`} . none none endv .
+endfm
+
+
+red can('LIST{'Nat}, MDB, nil, VDB) .
+red can('LIST{'List{'Nat}}, MDB, nil, VDB) .
+red can('TUPLE{'Nat, 'Bool}, MDB, nil, VDB) .
+red can('TUPLE{'List{'Nat}, 'Bool}, MDB, nil, VDB) .
+red can('TUPLE{'Nat, 'List{'Bool}}, MDB, nil, VDB) .
+red can('LIST{'TOTAL-ORDER}{'NatAsToset}, MDB, nil, VDB) .
+red can('LIST{'TOTAL-ORDER}{'X}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+red can('TUPLE{'X, 'TOTAL-ORDER}{'NatAsToset}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+red can('TUPLE{'TOTAL-ORDER, 'X}{'NatAsToset}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+red can('TUPLE{'TOTAL-ORDER, 'TOTAL-ORDER}{'X, 'NatAsToset}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+red can('TUPLE{'TOTAL-ORDER, 'TOTAL-ORDER}{'NatAsToset, 'X}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+set trace off .
+set print conceal on .
+print conceal _&_ .
+red can('TUPLE{'TOTAL-PREORDER, 'TOTAL-ORDER}{'TOTAL-PREORDER-ORDER, 'X}{'NatAsToset}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+red can('TUPLE{'TOTAL-ORDER, 'TOTAL-PREORDER}{'X, 'TOTAL-PREORDER-ORDER}{'NatAsToset}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+red can('TUPLE{'TOTAL-ORDER, 'TOTAL-PREORDER}{'X, 'Y}, MDB, ('X :: 'TOTAL-ORDER, 'Y :: 'TOTAL-PREORDER), VDB) .
+
+fmod SORT-AND-CONSTANT-CANONIZATION is
+  pr MODULE-EXPRESSION-CANONIZATION .
+
+  vars Q X X' X'' : Qid .
+  vars S S' : Sort .
+  vars T T' : Term .
+  vars TL : TermList .
+  vars PL PL' PL'' : ParameterList .
+  vars PDL PDL' : ParameterDeclList .
+  vars VS : ViewSet .
+  vars SMS : SortMappingSet .
+  vars OMS : OpMappingSet .
+  vars StMS : StratMappingSet .
+  vars VE : ViewExpression .
+  vars ME ME' ME'' : ModuleExpression .
+  var  Exp : Expression .
+
+  --- Canonizes sort expressions
+  op canSort : Expression ParameterDeclList ViewSet -> Sort .
+  op canI : Expression ParameterList ParameterList ParameterList 
+                 ParameterDeclList ViewSet -> Sort .
+
+  eq canSort(Q, PDL, VS) = Q .
+  eq canSort(Q{PL}, PDL, VS) = Q{PL} .
+  eq canSort(Exp{PL}{PL'}, PDL, VS)
+   = canI(Exp, PL, empty, PL', PDL, VS) .
+
+  ceq canI(Exp, (X', PL), PL', (VE, PL''), PDL, 
+        (view X' from ME' to ME'' is SMS OMS StMS endv & VS))
+   = canI(Exp, PL, (PL', 'can['empty](X'){VE}), PL'', PDL, 
+        (view X' from ME' to ME'' is SMS OMS StMS endv & VS))
+   if upModule(ME'', false) :: STheory .
+
+  ceq canI(Exp, (X', PL), PL', (X'', PL''), (PDL, X'' :: ME'', PDL'), 
+        (view X' from ME' to ME'' is SMS OMS StMS endv & VS))
+   = canI(Exp, PL, (PL', 'can['empty](X'){X''}), PL'', 
+        (PDL, X'' :: ME'', PDL'), 
+        (view X' from ME' to ME'' is SMS OMS StMS endv & VS))
+   if upModule(ME'', false) :: STheory .
+
+  eq canI(Exp, (X', PL), PL', PL'', (PDL, X' :: ME', PDL'), VS)
+   = canI(Exp, PL, (PL', X'), PL'', (PDL, X' :: ME', PDL'), VS) .
+
+  eq canI(Exp, empty, PL, empty, PDL, VS)
+   = canSort(Exp{PL}, PDL, VS) .
+
+  --- Canonizes term / constant expressions recursively
+  op canTerm : Term ParameterDeclList ViewSet -> Term .
+  op canTermList : TermList ParameterDeclList ViewSet -> TermList .
+
+  eq canTerm(Q, PDL, VS) = Q .
+  eq canTerm(Q[TL], PDL, VS) 
+   = Q[canTermList(TL, PDL, VS)] .
+
+  eq canTermList((empty).TermList, PDL, VS) = (empty).TermList .
+  eq canTermList((T, TL), PDL, VS) 
+   = canTerm(T, PDL, VS), canTermList(TL, PDL, VS) .
+endfm
+
+red canSort('List{'TOTAL-PREORDER}{'TOTAL-ORDER}{'X}, ('X :: 'TOTAL-ORDER, 'Y :: 'TOTAL-PREORDER), VDB) .
+
+fmod MODULE-CANONIZATION is
+  pr SORT-AND-CONSTANT-CANONIZATION .
+
+  vars M : Module .
+  vars MN Q : Qid .
+  vars ME : ModuleExpression .
+  vars IL : ImportList .
+  vars SS : SortSet .
+  vars SSD : SubsortDeclSet .
+  vars OP : OpDeclSet .
+  vars MAS : MembAxSet .
+  vars EQS : EquationSet .
+  vars RLS : RuleSet .
+  vars PDL : ParameterDeclList .
+  vars HL : HeaderList .
+  vars VS : ViewSet .
+  vars S S1 S2 : Sort .
+  vars TypeL : TypeList .
+  vars T T1 T2 : Term .
+  vars C : Condition .
+  vars AttrS : AttrSet .
+
+  --- Transformation entry point for modules
+  op can : Module HeaderList ViewSet -> Module .
+  eq can(fmod MN{PDL} is IL sorts SS . SSD OP MAS EQS endfm, HL, VS)
+   = fmod MN{PDL} is 
+       canImports(IL, HL, PDL, VS) 
+       sorts canSortSet(SS, PDL, VS) . 
+       canSubsorts(SSD, PDL, VS) 
+       canOps(OP, PDL, VS) 
+       canMbs(MAS, PDL, VS)
+       canEqs(EQS, PDL, VS) 
+     endfm .
+  eq can(mod MN{PDL} is IL sorts SS . SSD OP MAS EQS RLS endm, HL, VS)
+   = mod MN{PDL} is 
+       canImports(IL, HL, PDL, VS) 
+       sorts canSortSet(SS, PDL, VS) . 
+       canSubsorts(SSD, PDL, VS) 
+       canOps(OP, PDL, VS) 
+       canMbs(MAS, PDL, VS) 
+       canEqs(EQS, PDL, VS) 
+       canRls(RLS, PDL, VS) 
+     endm .
+  eq can(fmod MN is IL sorts SS . SSD OP MAS EQS endfm, HL, VS)
+   = fmod MN is 
+       canImports(IL, HL, nil, VS) 
+       sorts canSortSet(SS, nil, VS) . 
+       canSubsorts(SSD, nil, VS) 
+       canOps(OP, nil, VS) 
+       canMbs(MAS, nil, VS)
+       canEqs(EQS, nil, VS) 
+     endfm .
+  eq can(mod MN is IL sorts SS . SSD OP MAS EQS RLS endm, HL, VS)
+   = mod MN is 
+       canImports(IL, HL, nil, VS) 
+       sorts canSortSet(SS, nil, VS) . 
+       canSubsorts(SSD, nil, VS) 
+       canOps(OP, nil, VS) 
+       canMbs(MAS, nil, VS) 
+       canEqs(EQS, nil, VS) 
+       canRls(RLS, nil, VS) 
+     endm .
+
+  --- Importation canonization
+  op canImports : ImportList HeaderList ParameterDeclList ViewSet -> ImportList .
+  eq canImports(nil, HL, PDL, VS) = nil .
+  eq canImports(protecting ME . IL, HL, PDL, VS)
+   = protecting can(ME, HL, PDL, VS) . canImports(IL, HL, PDL, VS) .
+  eq canImports(extending ME . IL, HL, PDL, VS)
+   = extending can(ME, HL, PDL, VS) . canImports(IL, HL, PDL, VS) .
+  eq canImports(including ME . IL, HL, PDL, VS)
+   = including can(ME, HL, PDL, VS) . canImports(IL, HL, PDL, VS) .
+
+  --- Sort Set canonization
+  op canSortSet : SortSet ParameterDeclList ViewSet -> SortSet .
+  eq canSortSet((none).SortSet, PDL, VS) = (none).SortSet .
+  eq canSortSet(S ; SS, PDL, VS)
+   = canSort(S, PDL, VS) ; canSortSet(SS, PDL, VS) .
+
+  --- Subsort declaration canonization
+  op canSubsorts : SubsortDeclSet ParameterDeclList ViewSet -> SubsortDeclSet .
+  eq canSubsorts((none).SubsortDeclSet, PDL, VS) = (none).SubsortDeclSet .
+  eq canSubsorts(subsort S1 < S2 . SSD, PDL, VS)
+   = (subsort canSort(S1, PDL, VS) < canSort(S2, PDL, VS) .)
+     canSubsorts(SSD, PDL, VS) .
+
+  --- Operator declarations canonization
+  op canOps : OpDeclSet ParameterDeclList ViewSet -> OpDeclSet .
+  eq canOps((none).OpDeclSet, PDL, VS) = (none).OpDeclSet .
+  eq canOps(op Q : TypeL -> S [AttrS] . OP, PDL, VS)
+   = (op Q : canTypeList(TypeL, PDL, VS) -> canSort(S, PDL, VS) [AttrS] .)
+     canOps(OP, PDL, VS) .
+
+  op canTypeList : TypeList ParameterDeclList ViewSet -> TypeList .
+  eq canTypeList(nil, PDL, VS) = nil .
+  eq canTypeList(S TypeL, PDL, VS)
+   = canSort(S, PDL, VS) canTypeList(TypeL, PDL, VS) .
+
+  --- Equation canonization
+  op canEqs : EquationSet ParameterDeclList ViewSet -> EquationSet .
+  eq canEqs((none).EquationSet, PDL, VS) = (none).EquationSet .
+  eq canEqs(eq T1 = T2 [AttrS] . EQS, PDL, VS)
+   = (eq canTerm(T1, PDL, VS) = canTerm(T2, PDL, VS) [AttrS] .)
+     canEqs(EQS, PDL, VS) .
+  eq canEqs(ceq T1 = T2 if C [AttrS] . EQS, PDL, VS)
+   = (ceq canTerm(T1, PDL, VS) = canTerm(T2, PDL, VS) 
+      if canCond(C, PDL, VS) [AttrS] .)
+     canEqs(EQS, PDL, VS) .
+
+  --- Membership canonization
+  op canMbs : MembAxSet ParameterDeclList ViewSet -> MembAxSet .
+  eq canMbs((none).MembAxSet, PDL, VS) = (none).MembAxSet .
+  eq canMbs(mb T : S [AttrS] . MAS, PDL, VS)
+   = (mb canTerm(T, PDL, VS) : canSort(S, PDL, VS) [AttrS] .)
+     canMbs(MAS, PDL, VS) .
+  eq canMbs(cmb T : S if C [AttrS] . MAS, PDL, VS)
+   = (cmb canTerm(T, PDL, VS) : canSort(S, PDL, VS) 
+      if canCond(C, PDL, VS) [AttrS] .)
+     canMbs(MAS, PDL, VS) .
+
+  --- Rule canonization
+  op canRls : RuleSet ParameterDeclList ViewSet -> RuleSet .
+  eq canRls((none).RuleSet, PDL, VS) = (none).RuleSet .
+  eq canRls(rl T1 => T2 [AttrS] . RLS, PDL, VS)
+   = (rl canTerm(T1, PDL, VS) => canTerm(T2, PDL, VS) [AttrS] .)
+     canRls(RLS, PDL, VS) .
+  eq canRls(crl T1 => T2 if C [AttrS] . RLS, PDL, VS)
+   = (crl canTerm(T1, PDL, VS) => canTerm(T2, PDL, VS) 
+      if canCond(C, PDL, VS) [AttrS] .)
+     canRls(RLS, PDL, VS) .
+
+  --- Condition canonization
+  op canCond : Condition ParameterDeclList ViewSet -> Condition .
+  eq canCond(nil, PDL, VS) = nil .
+  eq canCond(T1 = T2 /\ C, PDL, VS)
+   = canTerm(T1, PDL, VS) = canTerm(T2, PDL, VS) /\ canCond(C, PDL, VS) .
+  eq canCond(T : S /\ C, PDL, VS)
+   = canTerm(T, PDL, VS) : canSort(S, PDL, VS) /\ canCond(C, PDL, VS) .
+  eq canCond(T1 => T2 /\ C, PDL, VS)
+   = canTerm(T1, PDL, VS) => canTerm(T2, PDL, VS) /\ canCond(C, PDL, VS) .
+endfm
+
+fmod SORTING{T :: TOTAL-ORDER} is
+  protecting LIST{TOTAL-PREORDER}{TOTAL-ORDER}{T} .
+
+  op sort : List{TOTAL-PREORDER}{TOTAL-ORDER}{T} -> List{TOTAL-PREORDER}{TOTAL-ORDER}{T} .
+  
+  vars X Y : T$Elt . 
+  vars L L' : List{TOTAL-PREORDER}{TOTAL-ORDER}{T} .
+
+  eq sort(nil) = nil .
+  eq sort(X) = X .
+ ceq sort(L X Y L') = sort(L Y X L') if X <= Y = false .
+  eq sort(L) = L [owise] .
+endfm 
+
+select MODULE-CANONIZATION .
+red can(upModule('SORTING, false), MDB, VDB) .

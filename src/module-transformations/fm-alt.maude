@@ -1,0 +1,2253 @@
+fmod FM-INT-LIST-2 is
+  pr META-MODULE .
+  pr INT .
+  sort IntList .
+  subsort Int NatList < IntList .
+  op __ : IntList IntList -> IntList [ctor ditto] .
+
+  op numberError : QidList -> [Nat] .
+
+  vars N M : Nat .
+
+  op from_to_list : Nat Nat ~> NatList .
+  ceq from N to M list
+    = if N == M
+      then N
+      else N from N + 1 to M list
+      fi
+    if N <= M .
+endfm
+
+fmod FM-VIEW-EXPR-2 is
+  pr META-MODULE .
+
+----@  sort ViewExpression .
+----@  subsorts Sort < ViewExpression < ModuleExpression NeParameterList .
+
+  op mtViewExpression : -> ViewExpression .
+----@  op _{_} : Sort ParameterList -> ViewExpression [ctor prec 37].
+  op _;;_ : ViewExpression ViewExpression -> ViewExpression
+       [assoc id: mtViewExpression] .     *** view composition  _;_
+
+endfm
+
+fmod FM-EXT-QID-LIST-2 is
+  pr QID-LIST .
+
+  op qidList2Qid : QidList -> Qid .
+
+  vars QI QI' QI'' : Qid .
+  var  QIL : QidList .
+  vars St St' : String .
+  var  N : Nat .
+  var  F : FindResult .
+
+  eq qidList2Qid(('\s QIL)) = qid(" " + string(qidList2Qid(QIL))) .
+  eq qidList2Qid((QI QIL))
+    = qid(string(QI) + " " + string(qidList2Qid(QIL)))
+    [owise] .
+  eq qidList2Qid(nil) = qid("") .
+
+  op trimQidList : QidList -> QidList .
+  eq trimQidList(' QIL) = trimQidList(QIL) .
+  eq trimQidList(QI QIL) = QI trimQidList(QIL) [owise] .
+  eq trimQidList(nil) = nil .
+
+  op qidList2string : QidList -> String .
+  eq qidList2string('`( QIL) = "(" + " " + qidList2string(QIL) .
+  eq qidList2string('`) QIL) = ")" + " " + qidList2string(QIL) .
+  eq qidList2string('`{ QIL) = "{" + " " + qidList2string(QIL) .
+  eq qidList2string('`} QIL) = "}" + " " + qidList2string(QIL) .
+  eq qidList2string('`[ QIL) = "[" + " " + qidList2string(QIL) .
+  eq qidList2string('`] QIL) = "]" + " " + qidList2string(QIL) .
+  eq qidList2string('`, QIL) = "," + " " + qidList2string(QIL) .
+  eq qidList2string(QI QIL) = string(QI) + " " + qidList2string(QIL) [owise] .
+  eq qidList2string(nil) = "" .
+
+  op string2qidList : String -> QidList .
+  op string2qidListAux : String -> QidList .
+
+  eq string2qidList(St) = trimQidList(string2qidListAux(St)) .
+
+  eq string2qidListAux("") = nil .
+  ceq string2qidListAux(St)
+    = if F == notFound
+      then qid(substr(St, findNonSpace(St), length(St)))
+      else qid(substr(St, findNonSpace(St), F))
+           if substr(St, findNonSpace(St) + F, 1) =/= " "
+           then qid(substr(St, findNonSpace(St) + F, 1))
+           else nil
+           fi
+           string2qidListAux(substr(St, findNonSpace(St) + F + 1, length(St)))
+      fi
+    if F := myfind(substr(St, findNonSpace(St), length(St)), " (){}[],", 0)
+    [owise] .
+
+  op findNonSpace : String -> Nat .
+  op findNonSpace : String Nat -> Nat .
+  ---- returns the length of the string if not found
+  eq findNonSpace(St) = findNonSpace(St, 0) .
+
+  eq findNonSpace(St, N)
+    = if N < length(St)
+      then if substr(St, N, 1) == " "
+           then findNonSpace(St, N + 1)
+           else N
+           fi
+      else length(St)
+      fi .
+
+  op myfind : String String Nat -> FindResult .
+  eq myfind(St, St', N)
+    = if N < length(St)
+      then if find(St', substr(St, N, 1), 0) =/= notFound
+           then N
+           else myfind(St, St', N + 1)
+           fi
+      else notFound
+      fi .
+
+  op replace : QidList Qid Qid -> QidList .
+  eq replace(QI QIL, QI', QI'')
+    = if QI == QI'
+      then QI'' replace(QIL, QI', QI'')
+      else QI replace(QIL, QI', QI'')
+      fi .
+  eq replace(nil, QI, QI') = nil .
+endfm
+
+fmod FM-VIEW-EXPR-TO-QID-2 is
+  pr FM-VIEW-EXPR-2 .
+  pr FM-EXT-QID-LIST-2 .
+
+  op viewExp2Qid : ViewExpression -> Qid .
+  op parameterList2Qid : ParameterList -> Qid .
+  op viewExp2QidList : ViewExpression -> QidList .
+  op parameterList2QidList : ParameterList -> QidList .
+
+  op eMetaPrettyPrint : ViewExpression -> QidList .
+  ceq eMetaPrettyPrint(VE) = viewExp2QidList(VE) if not VE :: TypeList .
+
+  var  V : Sort .
+  var  QI : Qid .
+  var  QIL : QidList .
+  var  P : ViewExpression .
+  var  PL : NeParameterList .
+  vars VE VE' : ViewExpression .
+
+  eq parameterList2QidList(P) = viewExp2QidList(P) .
+  ceq parameterList2QidList((P, PL))
+    = (if QI == '`) then QIL QI '\s else QIL QI fi)
+      '`, parameterList2QidList(PL)
+    if QIL QI := viewExp2QidList(P).
+
+  eq viewExp2QidList(V{PL})
+    = (viewExp2QidList(V) '`{ parameterList2QidList(PL) '`}) .
+  ceq viewExp2QidList(VE ;; VE')
+    = (viewExp2QidList(VE) '; viewExp2QidList(VE'))
+    if VE =/= mtViewExpression /\ VE' =/= mtViewExpression .
+  eq viewExp2QidList(V) = V .
+
+  eq parameterList2Qid(P) = viewExp2Qid(P) .
+  eq parameterList2Qid((P, PL))
+    = qid(string(viewExp2Qid(P)) + ", " + string(parameterList2Qid(PL))) .
+
+  eq viewExp2Qid(VE) = qidList2Qid(viewExp2QidList(VE)) .
+endfm
+
+fmod FM-TERMSET-2 is
+  ---- protecting FM-META-LEVEL-MNPA .
+  ---- protecting FM-SUBSTITUTION-HANDLING .
+  pr META-TERM .
+
+  sort TermSet .
+  subsort Term < TermSet .
+  op emptyTermSet : -> TermSet [ctor] .
+  op _|_ : TermSet TermSet -> TermSet
+    [ctor assoc comm id: emptyTermSet format (d n d d)] .
+  eq X:Term | X:Term = X:Term .
+
+----  op _in_ : Term TermSet -> Bool .
+----  eq T:Term in (T:Term | TS:TermSet) = true .
+----  eq T:Term in TS:TermSet = false [owise] .
+
+  op TermSet : TermList -> TermSet .
+  eq TermSet(empty)
+   = emptyTermSet .
+  eq TermSet((T:Term,TL:TermList))
+   = T:Term | TermSet(TL:TermList) .
+endfm
+
+fmod FM-EXT-SORT-2 is
+---  pr META-LEVEL + PRE-VARIANT .
+  pr META-LEVEL .
+  pr EXT-BOOL .
+  pr FM-VIEW-EXPR-TO-QID-2 .
+  pr FM-EXT-QID-LIST-2 .
+  ---- pr FM-TERMSET-2 .
+  pr META-TERM .
+
+*** We define operations extending the built-in functions \texttt{sameKind}
+*** and \texttt{leastSort}, respectively, to lists of sorts and
+*** to lists of extended terms. The function \texttt{sameKind} takes
+*** a module and two lists of extended sorts as arguments, and returns
+*** \texttt{true} if the $i$-th elements of both lists are in the same
+*** connected component of sorts. This function will be used, for example, to
+*** check whether two operators are in the same family of subsort overloaded
+*** operators. \texttt{leastSort} returns a list of sorts where the $i$-th
+*** element of the list is the least sort, computed by the homonymous built-in
+*** function, of the $i$-th term in the list of terms given as argument.
+*** Moreover, we define a function \verb~_in_~ to check whether an
+*** extended sort is in a given set of extended sorts.  Note that before
+*** calling the built-in function \texttt{sameComponent}, extended sorts of
+*** sort \texttt{Sort} have to be `desugared' into sorts of sort
+*** \texttt{Sort} as defined in the predefined \texttt{META-LEVEL} module.
+*** This conversion is done by the \texttt{eTypeToType} function. Basically,
+*** user-defined sorts are converted into quoted identifiers by concatenating
+*** the list of identifiers composing the name of the sort. For example, sorts
+*** \texttt{'Nat} and \texttt{'List['Nat]} are converted, respectively, into
+*** \texttt{'Nat} and \texttt{'List`[Nat`]}. Error
+*** sorts~\cite{ClavelDuranEkerLincolnMarti-OlietMeseguerQuesada99} are left
+*** as such.
+
+  vars Tp Tp' Tp'' Tp''' : Type .
+  vars TpL TpL' : TypeList .
+  var  M : Module .
+
+  op sameKind : Module TypeList TypeList -> Bool [ditto] .
+  eq sameKind(M, (Tp Tp' TpL), (Tp'' Tp''' TpL'))
+    = sameKind(M, Tp, Tp'')
+      and-then sameKind(M, Tp' TpL, Tp''' TpL') .
+  eq sameKind(M, nil, nil) = true .
+  eq sameKind(M, TpL, TpL') = false [owise] .
+
+  eq sameKind(M, cc(S:Sort ; SS:SortSet), Tp)
+    = sameKind(M, S:Sort, Tp) .
+  eq sameKind(M, Tp, cc(S:Sort ; SS:SortSet))
+    = sameKind(M, Tp, S:Sort) .
+  eq sameKind(M, cc(S:Sort ; SS:SortSet), cc(S':Sort ; SS':SortSet))
+    = sameKind(M, S:Sort, S':Sort) .
+
+  op sameKindAll : Module Type TypeList -> Bool .
+  eq sameKindAll(M, Tp, Tp' TpL) = sameKind(M, Tp, Tp') and-then sameKindAll(M, Tp, TpL) .
+  eq sameKindAll(M, Tp, nil) = true .
+
+  op eLeastSort : Module TermList ~> TypeList .
+  eq eLeastSort(M, (T:Term, TL:TermList))
+    = (leastSort(M, T:Term) eLeastSort(M, TL:TermList)) .
+  eq eLeastSort(M, empty) = nil .
+  eq eLeastSort(M, qidError(QIL)) = qidError(QIL) .
+
+----  op eLeastSort : Module TermSet ~> TypeSet .
+----  eq eLeastSort(M, (T:Term | TS:TermSet))
+----    = (leastSort(M, T:Term) ; eLeastSort(M, TS:TermSet)) .
+----  eq eLeastSort(M, emptyTermSet) = none .
+----  eq eLeastSort(M, qidError(QIL)) = qidError(QIL) .
+
+  op qidError : QidList -> [Sort] .
+  op stringError : QidList -> [String] .
+  eq string(qidError(QIL)) = stringError(QIL) .
+  eq qid(stringError(QIL)) = qidError(QIL) .
+  eq stringError(QIL) + St:String = stringError(QIL) .
+
+  op getMsg : [Sort] -> QidList .
+  eq getMsg(qidError(QIL:QidList)) = QIL:QidList .
+
+  op kind : TypeList -> Type .
+
+  eq kind(S:Sort TL:TypeList)
+    = qid("[" + string(S:Sort) + "]") kind(TL:TypeList) .
+  eq kind(K:Kind TL:TypeList) = K:Kind kind(TL:TypeList) .
+  eq kind(nil) = nil .
+
+  op kind : SortSet -> Type .
+  eq kind(S:Sort ; SS:SortSet) = qid("[" + string(S:Sort) + "]") .
+
+  op cc : SortSet -> Type .
+
+  op getSort : Kind -> Sort .
+  eq getSort(K:Kind)
+    = if findOut(string(K:Kind), "`,", "{", "}", 0) == notFound
+      then qid(substr(string(K:Kind),
+                      2,
+                      sd(length(string(K:Kind)), 4)))
+      else qid(substr(string(K:Kind),
+                      2,
+                      sd(findOut(string(K:Kind), "`,", "{", "}", 0), 2)))
+      fi .
+
+  op getSorts : Kind -> SortSet .
+  eq getSorts(K:Kind)
+    = if findOut(string(K:Kind), "`,", "{", "}", 0) == notFound
+      then qid(substr(string(K:Kind),
+                      2,
+                      sd(length(string(K:Kind)), 4)))
+      else qid(substr(string(K:Kind),
+                      2,
+                      sd(findOut(string(K:Kind), "`,", "{", "}", 0), 2)))
+           ;
+           getSorts(qid("[" + substr(string(K:Kind),
+                                     sd(findOut(string(K:Kind), "`,", "{", "}", 0), 1),
+                                     length(string(K:Kind)))))
+      fi .
+
+----  op qid2Sort : Sort -> Sort .
+----  eq qid2Sort(S:Sort) = getName{S:Sort} { getPars(S:Sort) } .
+
+  ---- name of a sort (the name of S{P1, ..., Pn} is S)
+  op getName : Sort -> Qid .
+  eq getName(S:Sort)
+    = if findOpening(string(S:Sort), "{", "}", sd(length(string(S:Sort)), 2))
+           == notFound
+      then S:Sort
+      else qid(substr(string(S:Sort),
+                      0,
+                      findOpening(string(S:Sort),
+                        "{", "}",
+                        sd(length(string(S:Sort)), 2))))
+      fi .
+
+  ---- parameters of a sort (the parameters of S{P1, ..., Pn} are P1 ... Pn)
+  op getPars : Sort -> ParameterList [memo] .
+  op getParsAux : String Nat Nat -> ParameterList .
+
+  eq getPars(S:Sort)
+    = if findOpening(string(S:Sort), "{", "}", sd(length(string(S:Sort)), 2))
+           == notFound
+      then empty
+      else getParsAux(string(S:Sort),
+             findOpening(string(S:Sort),
+               "{", "}", sd(length(string(S:Sort)), 2)) + 1,
+             length(string(S:Sort)))
+      fi .
+
+  var  St Pattern OpenPar ClosingPar : String .
+  vars L R N OpenPars ClosingPars : Nat .
+
+  eq getParsAux(St, L, R)
+    = if findOut(St, ",", "{", "}", L) == notFound
+      then qid(substr(St, L, sd(findClosing(St, "{", "}", L), L)))
+      else (qid(substr(St, L, sd(findOut(St, ",", "{", "}", L), L))),
+            getParsAux(St, findOut(St, ",", "{", "}", L) + 1, R))
+      fi .
+
+  ---- finds a pattern out of balanced parentheses
+  ---- findOut("S{P1, P2{P21, P22}, P3}", ",", "{", "}", 6) returns 18, not 12
+  op findOut : String String String String Nat -> FindResult .
+  op findOut : String String String String Nat Nat -> FindResult .
+
+  eq findOut(St, Pattern, OpenPar, ClosingPar, N)
+    = findOut(St, Pattern, OpenPar, ClosingPar, 0, N) .
+
+  eq findOut(St, Pattern, OpenPar, ClosingPar, OpenPars, N)
+    = if N >= length(St)
+      then notFound
+      else if OpenPars == 0 and-then substr(St, N, length(Pattern)) == Pattern
+           then N
+           else if substr(St, N, length(OpenPar)) == OpenPar
+                then findOut(St, Pattern, OpenPar, ClosingPar,
+                       OpenPars + 1, N + 1)
+                else if substr(St, N, length(ClosingPar)) == ClosingPar
+                     then findOut(St, Pattern, OpenPar, ClosingPar,
+                            sd(OpenPars, 1), N + 1)
+                     else findOut(St, Pattern, OpenPar, ClosingPar,
+                            OpenPars, N + 1)
+                     fi
+                fi
+           fi
+      fi .
+
+  ---- finds the first closing unbalanced parenthesis
+  ---- findOut("P1, P2{P21, P22}, P3}", "{", "}", 6) returns 21, not 16
+  op findClosing : String String String Nat -> FindResult .
+  op findClosing : String String String Nat Nat -> FindResult .
+
+  eq findClosing(St, OpenPar, ClosingPar, N)
+    = findClosing(St, OpenPar, ClosingPar, 0, N) .
+
+  eq findClosing(St, OpenPar, ClosingPar, OpenPars, N)
+    = if N >= length(St)
+      then notFound
+      else if OpenPars == 0
+              and-then substr(St, N, length(ClosingPar)) == ClosingPar
+           then N
+           else if substr(St, N, length(OpenPar)) == OpenPar
+                then findClosing(St, OpenPar, ClosingPar,
+                       OpenPars + 1, N + 1)
+                else if substr(St, N, length(ClosingPar)) == ClosingPar
+                     then findClosing(St, OpenPar, ClosingPar,
+                            sd(OpenPars, 1), N + 1)
+                     else findClosing(St, OpenPar, ClosingPar,
+                            OpenPars, N + 1)
+                     fi
+                fi
+           fi
+      fi .
+
+  ---- finds the last opening unbalanced parenthesis
+  ---- findOpening("S{P1, P2{P21, P22}, P3}", "{", "}", 21) returns 1, not 8
+  op findOpening : String String String Nat -> FindResult .
+  op findOpening : String String String Nat Nat -> FindResult .
+
+  eq findOpening(St, OpenPar, ClosingPar, N)
+    = findOpening(St, OpenPar, ClosingPar, 0, N) .
+
+  eq findOpening(St, OpenPar, ClosingPar, ClosingPars, N)
+    = if N == 0
+      then notFound
+      else if ClosingPars == 0
+              and-then substr(St, N, length(ClosingPar)) == OpenPar
+           then N
+           else if substr(St, N, length(OpenPar)) == ClosingPar
+                then findOpening(St, OpenPar, ClosingPar,
+                       ClosingPars + 1, sd(N, 1))
+                else if substr(St, N, length(ClosingPar)) == OpenPar
+                     then findOpening(St, OpenPar, ClosingPar,
+                            sd(ClosingPars, 1), sd(N, 1))
+                     else findOpening(St, OpenPar, ClosingPar,
+                            ClosingPars, sd(N, 1))
+                     fi
+                fi
+           fi
+      fi .
+
+  op makeSort : Sort ParameterList -> Sort .
+  op makeSort : Sort ParameterList ParameterList ParameterList -> Sort .
+  op makeSort2 : Sort ParameterList -> Sort .
+  op makePars : ParameterList -> String .
+
+  vars S P : Sort .
+  vars PL PL' PL'' PL3 : ParameterList .
+  var  VE : ViewExpression .
+  var  QIL : QidList .
+  var  K : Kind .
+
+  eq makeSort(S, PL)
+    = if PL == empty
+      then S
+      else makeSort(S, PL, empty, empty)
+      fi .
+
+  ----eq makeSort(S, P, PL, PL') = makeSort(S, empty, (PL, P), PL') .
+  eq makeSort(S, (P, PL), PL', PL'') = makeSort(S, PL, (PL', P), PL'') .
+  eq makeSort(S, (P{PL}, PL'), PL'', PL3)
+    = makeSort(S, PL', (PL'', makeSort(P, PL)), PL3) .
+  ----eq makeSort(S, (P ;; VE), PL, PL')
+  ----  = makeSort(S, empty, (PL, P), (PL', VE))
+  ----  [owise] .
+  eq makeSort(S, ((P ;; VE), PL), PL', PL'')
+    = makeSort(S, PL, (PL', P), (PL'', VE))
+    [owise] .
+  eq makeSort(S, empty, PL, PL')
+    = if PL' == empty
+      then makeSort2(S, PL)
+      else makeSort(makeSort2(S, PL), PL')
+      fi .
+
+  eq makeSort2(S, empty) = S:Sort .
+  eq makeSort2(S, P) = qid(string(S) + "{" + string(P) + "}") .
+  eq makeSort2(S, (P, PL))
+    = qid(string(S) + "{" + string(P) + makePars(PL))
+    [owise] .
+
+  eq makePars((P, PL)) = "," + string(P) + makePars(PL) .
+  eq makePars(P) = "," + string(P) + "}" .
+  eq makePars(empty) = "}" .
+
+  op list2set : TypeList -> TypeSet .
+  eq list2set(Tp TpL) = Tp ; list2set(TpL) .
+  eq list2set(nil) = none .
+
+  op type2qid : Type -> Qid .
+  eq type2qid(S)
+    = if getPars(S) == empty
+      then S
+      else qid(string(getName(S)) + "{" + string(qidList2Qid(parameterList2QidList(getPars(S)))) + "}")
+      fi .
+  eq type2qid(K) = qid("[" + string(type2qid(getSort(K))) + "]") .
+
+  op size : TypeList -> Nat .
+  eq size(Tp TpL) = 1 + size(TpL) .
+  eq size((nil).TypeList) = 0 .
+endfm
+
+fmod FM-EXT-DECL-2 is
+  pr FM-EXT-SORT-2 .
+  pr FM-INT-LIST-2 .
+
+  var  QI : Qid .
+  vars QIL QIL' : QidList .
+  var  At : Attr .
+  var  AtS : AttrSet .
+  var  OPD OPD' : OpDecl .
+  var  OPDS : OpDeclSet .
+  vars LHS RHS T T' : Term .
+  var  S : Sort .
+  var  Cond : Condition .
+  var  EqS : EquationSet .
+  var  RlS : RuleSet .
+  var  MbS : MembAxSet .
+  var  M : Module .
+
+  op variant : -> Attr [ctor] .
+
+*** subsort declarations error
+  op subsortDeclError : QidList -> [SubsortDeclSet] [ctor format (r o)] .
+  eq subsortDeclError(QIL) subsortDeclError(QIL')
+    = subsortDeclError(QIL QIL') .
+
+*** extended attribute declarations
+  op strat : IntList -> Attr [ditto] .   *** to handle on-demand strategies
+  op ditto : -> Attr [ctor] .
+
+  op _in_ : Attr AttrSet -> Bool .
+  eq At in At AtS = true .
+  eq At in AtS = false [owise] .
+
+*** extended operation declarations
+  op opDeclError : QidList -> [OpDeclSet] [ctor format (r o)] .
+  eq opDeclError(QIL) opDeclError(QIL') = opDeclError(QIL QIL') .
+
+*** extended membership axioms
+  op membAxError : QidList -> [MembAxSet] [ctor format (r o)] .
+  eq membAxError(QIL) membAxError(QIL') = membAxError(QIL QIL') .
+
+*** extended equations
+  op equationError : QidList -> [EquationSet] [ctor format (r o)] .
+  eq equationError(QIL) equationError(QIL') = equationError(QIL QIL') .
+
+*** extended rules
+  op ruleError : QidList -> [RuleSet] [ctor format (r o)] .
+  eq ruleError(QIL) ruleError(QIL') = ruleError(QIL QIL') .
+
+*** extended strategy definitions
+  op stratDefError : QidList -> [StratDefSet] [ctor format (r o)] .
+  eq stratDefError(QIL) stratDefError(QIL') = stratDefError(QIL QIL') .
+
+*** The function \verb~_in_~ checks whether a given operator
+*** declaration is in a set of operator declarations.
+
+  op _in_ : OpDecl OpDeclSet -> Bool .
+
+  eq OPD in (OPD OPDS) = true .
+  eq OPD in OPDS = false [owise] .
+
+  ops lhs rhs : Rule -> Term .
+  op cond : Rule -> Condition .
+  op atts : Rule -> AttrSet .
+  op label : Rule -> [Qid] .
+  eq lhs(rl LHS => RHS [AtS] .) = LHS .
+  eq lhs(crl LHS => RHS if Cond [AtS] .) = LHS .
+  eq rhs(rl LHS => RHS [AtS] .) = RHS .
+  eq rhs(crl LHS => RHS if Cond [AtS] .) = RHS .
+  eq cond(rl LHS => RHS [AtS] .) = nil .
+  eq cond(crl LHS => RHS if Cond [AtS] .) = Cond .
+  eq atts(rl LHS => RHS [AtS] .) = AtS .
+  eq atts(crl LHS => RHS if Cond [AtS] .) = AtS .
+  eq label(rl LHS => RHS [label(QI) AtS] .) = QI .
+  eq label(crl LHS => RHS if Cond [label(QI) AtS] .) = QI .
+
+  ops lhs rhs : Equation -> Term .
+  op cond : Equation -> Condition .
+  op atts : Equation -> AttrSet .
+  op label : Equation -> [Qid] .
+  eq lhs(eq LHS = RHS [AtS] .) = LHS .
+  eq lhs(ceq LHS = RHS if Cond [AtS] .) = LHS .
+  eq rhs(eq LHS = RHS [AtS] .) = RHS .
+  eq rhs(ceq LHS = RHS if Cond [AtS] .) = RHS .
+  eq cond(eq LHS = RHS [AtS] .) = nil .
+  eq cond(ceq LHS = RHS if Cond [AtS] .) = Cond .
+  eq atts(eq LHS = RHS [AtS] .) = AtS .
+  eq atts(ceq LHS = RHS if Cond [AtS] .) = AtS .
+  eq label(eq LHS = RHS [label(QI) AtS] .) = QI .
+  eq label(ceq LHS = RHS if Cond [label(QI) AtS] .) = QI .
+
+  op cond : MembAx -> Condition .
+  op atts : MembAx -> AttrSet .
+  eq cond(mb T : S [AtS] .) = nil .
+  eq cond(cmb T : S if Cond [AtS] .) = Cond .
+  eq atts(mb T : S [AtS] .) = AtS .
+  eq atts(cmb T : S if Cond [AtS] .) = AtS .
+
+  op rulify : EquationSet -> RuleSet .
+  ---- takes a set of equations and turn them into rules
+  eq rulify(eq LHS = RHS [AtS] . EqS) = (rl LHS => RHS [AtS] .) rulify(EqS) .
+  eq rulify(ceq LHS = RHS if Cond [AtS] . EqS) = (crl LHS => RHS if Cond [AtS] .) rulify(EqS) .
+  eq rulify((none).EquationSet) = none .
+endfm
+
+fmod FM-O-O-DECL-2 is
+  pr FM-EXT-SORT-2 .
+
+  vars QIL QIL' : QidList .
+
+  sorts AttrDecl AttrDeclSet .
+  subsort AttrDecl < AttrDeclSet .
+  op attr_:_ : Qid Sort -> AttrDecl .
+  op none : -> AttrDeclSet .
+  op _`,_ : AttrDeclSet AttrDeclSet -> AttrDeclSet [assoc comm id: none] .
+
+  eq AD:AttrDecl, AD:AttrDecl = AD:AttrDecl .
+
+  sorts ClassDecl ClassDeclSet .
+  subsort ClassDecl < ClassDeclSet .
+  op class_|_. : Sort AttrDeclSet -> ClassDecl .
+  op none : -> ClassDeclSet .
+  op __ : ClassDeclSet ClassDeclSet -> ClassDeclSet [assoc comm id: none] .
+
+  op classDeclError : QidList -> [ClassDeclSet] [ctor format (r o)] .
+  eq classDeclError(QIL) classDeclError(QIL') = classDeclError(QIL QIL') .
+
+  eq CD:ClassDecl CD:ClassDecl = CD:ClassDecl .
+
+  sorts SubclassDecl SubclassDeclSet .
+  subsort SubclassDecl < SubclassDeclSet .
+  op subclass_<_. : Sort Sort -> SubclassDecl .
+  op none : -> SubclassDeclSet .
+  op __ : SubclassDeclSet SubclassDeclSet -> SubclassDeclSet
+     [assoc comm id: none] .
+
+  eq SCD:SubclassDecl SCD:SubclassDecl = SCD:SubclassDecl .
+
+  op subclassDeclError : QidList -> [SubclassDeclSet] [ctor format (r o)] .
+  eq subclassDeclError(QIL) subclassDeclError(QIL')
+    = subclassDeclError(QIL QIL') .
+
+  sorts MsgDecl MsgDeclSet .
+  subsort MsgDecl < MsgDeclSet .
+  op msg_:_->_. : Qid TypeList Sort -> MsgDecl .
+  op none : -> MsgDeclSet .
+  op __ : MsgDeclSet MsgDeclSet -> MsgDeclSet [assoc comm id: none] .
+
+  eq MD:MsgDecl MD:MsgDecl = MD:MsgDecl .
+
+  op msgDeclError : QidList -> [MsgDeclSet] [ctor format (r o)] .
+  eq msgDeclError(QIL) msgDeclError(QIL') = msgDeclError(QIL QIL') .
+
+*** The function \texttt{classSet} returns the set of class identifiers in
+*** the set of class declarations given as argument.
+
+  op classSet : ClassDeclSet -> SortSet .
+
+  eq classSet((class S:Sort | ADS:AttrDeclSet .) CDS:ClassDeclSet)
+    = (S:Sort ; classSet(CDS:ClassDeclSet)) .
+  eq classSet(none) = none .
+endfm
+
+fmod FM-OPERATOR-ATTRIBUTES-2 is
+  sorts @Attr@ @AttrList@ @Hook@ @HookList@ @Bubble@ @UBubble@ @StBubble@
+         @EqLBubble@ @RlLBubble@ @SdLBubble@ @RCBubble@ @RBubble@ @Token@ @NeTokenList@ .
+  subsort @Attr@ < @AttrList@ .
+  subsort @Hook@ < @HookList@ .
+
+  op __ : @AttrList@ @AttrList@ -> @AttrList@ [assoc] .
+  ops assoc associative : -> @Attr@ .
+  ops comm commutative : -> @Attr@ .
+  ops idem idempotent : -> @Attr@ .
+  ops id:_ identity:_ : @Bubble@ -> @Attr@ .
+  ops left`id:_ left`identity:_ : @Bubble@ -> @Attr@ .
+  ops right`id:_ right`identity:_ : @Bubble@ -> @Attr@ .
+  ops frozen`(_`) poly`(_`) strat`(_`) strategy`(_`) :
+        @NeTokenList@ -> @AttrList@ .
+  ops memo memoization : -> @Attr@ .
+  ops prec_ precedence_ : @Token@ -> @Attr@ .
+  ops gather`(_`) gathering`(_`) : @NeTokenList@ -> @Attr@ .
+  ops format`(_`) : @NeTokenList@ -> @Attr@ .
+  ops ctor constructor : -> @Attr@ .
+  ops frozen ditto iter : -> @Attr@ .
+  ops object msg message config : -> @Attr@ . ---- portal
+  op metadata_ : @Token@ -> @Attr@ .
+
+  op special`(_`) : @HookList@ -> @Attr@ .
+  op __ : @HookList@ @HookList@ -> @HookList@ [assoc] .
+  op id-hook_ : @Token@ -> @Hook@ .
+  op id-hook_`(_`) : @Token@ @NeTokenList@ -> @Hook@ .
+  op op-hook_`(_:_->_`) : @Token@ @Token@ @NeTokenList@ @Token@ -> @Hook@ .
+  op op-hook_`(_:`->_`) : @Token@ @Token@ @Token@ -> @Hook@ .
+  op op-hook_`(_:_~>_`) : @Token@ @Token@ @NeTokenList@ @Token@ -> @Hook@ .
+  op op-hook_`(_:`~>_`) : @Token@ @Token@ @Token@ -> @Hook@ .
+  op term-hook_`(_`) : @Token@ @Bubble@ -> @Hook@ .
+endfm
+
+fmod FM-EXTENDED-SORTS-2 is
+  ---- Any modification in this module must be reflected in the metamodule
+  ---- used in eq addInfoConds in module UNIT-BUBBLE-PARSING
+  sorts @SortToken@ @ViewToken@ @Sort@ @Kind@ @Type@ @SortList@
+        @TypeList@ @ViewExpression@ @ModExp@ .
+
+  subsorts @SortToken@ < @Sort@ < @SortList@ < @TypeList@ .
+  subsorts @Sort@ @Kind@ < @Type@ < @TypeList@ .
+  subsort @ViewToken@ < @ViewExpression@ .
+
+  op _`{_`} : @Sort@ @ViewExpression@ -> @Sort@ [prec 40] .
+  op __ : @SortList@ @SortList@ -> @SortList@ [assoc] .
+  op __ : @TypeList@ @TypeList@ -> @TypeList@ [assoc] .
+  op `[_`] : @Sort@ -> @Kind@ .
+
+  op _`,_ : @ViewExpression@ @ViewExpression@ -> @ViewExpression@ [assoc] .
+  op _`{_`} : @ViewExpression@ @ViewExpression@ -> @ViewExpression@ [prec 40] .
+endfm
+
+fmod FM-MOD-EXPR-2 is
+  including FM-OPERATOR-ATTRIBUTES-2 .
+  including FM-EXTENDED-SORTS-2 .
+
+  sorts @Map@ @MapList@ .
+  subsort @Map@ < @MapList@ .
+  subsorts @Token@ < @ModExp@ .
+
+  *** module expression
+  op _*`(_`) : @ModExp@ @MapList@ -> @ModExp@ .
+  op _`{_`} : @ModExp@ @ViewExpression@ -> @ModExp@ .
+  op TUPLE`[_`] : @Token@ -> @ModExp@ .
+  op POWER`[_`] : @Token@ -> @ModExp@ .
+  op _+_ : @ModExp@ @ModExp@ -> @ModExp@ [assoc prec 42] .
+
+  *** renaming maps
+  op op_to_ : @Token@ @Token@ -> @Map@ .
+  op op_:_->_to_ : @Token@ @TypeList@ @Type@ @Token@ -> @Map@ .
+  op op_: ->_to_ : @Token@ @Type@ @Token@ -> @Map@ .
+  op op_:_~>_to_ : @Token@ @TypeList@ @Type@ @Token@ -> @Map@ .
+  op op_: ~>_to_ : @Token@ @Type@ @Token@ -> @Map@ .
+  op op_to_`[_`] : @Token@ @Token@ @AttrList@ -> @Map@ .
+  op op_:_->_to_`[_`] : @Token@ @TypeList@ @Type@ @Token@ @AttrList@ -> @Map@ .
+  op op_:`->_to_`[_`] : @Token@ @Type@ @Token@ @AttrList@ -> @Map@ .
+  op op_:_~>_to_`[_`] : @Token@ @TypeList@ @Type@ @Token@ @AttrList@ -> @Map@ .
+  op op_:`~>_to_`[_`] : @Token@ @Type@ @Token@ @AttrList@ -> @Map@ .
+  op sort_to_ : @Sort@ @Sort@ -> @Map@ .
+  op label_to_ : @Token@ @Token@ -> @Map@ .
+  op class_to_ : @Sort@ @Sort@ -> @Map@ .
+  op attr_._to_ : @Sort@ @Token@ @Token@ -> @Map@ .
+  op msg_to_ : @Token@ @Token@ -> @Map@ .
+  op msg_:_->_to_ : @Token@ @TypeList@ @Type@ @Token@ -> @Map@ .
+  op msg_:`->_to_ : @Token@ @Type@ @Token@ -> @Map@ .
+  op strat_to_ : @Token@ @Token@ -> @Map@ .
+  op strat_@_to_ : @Token@ @Type@ @Token@ -> @Map@ .
+  op strat_:_@_to_ : @Token@ @TypeList@ @Type@ @Token@ -> @Map@ .
+
+  op _`,_ : @MapList@ @MapList@ -> @MapList@ [assoc prec 42] .
+endfm
+
+fmod FM-FMAP-2 is
+  inc META-MODULE .
+  pr FM-EXT-SORT-2 .
+
+  *** renamings
+  op class_to_ : Sort Sort -> Renaming .
+  op attr_._to_ : Qid Sort Qid -> Renaming .
+  op msg_to_ : Qid Qid -> Renaming .
+  op msg_:_->_to_ : Qid TypeList Sort Qid -> Renaming .
+  op op_to term_ : Term Term -> Renaming .
+  op strat_to expr_ : CallStrategy Strategy -> Renaming .
+
+  op none : -> RenamingSet .
+  eq (MAP, MAP) = MAP .
+  eq (MAPS, none) = MAPS .
+
+----  eq attr A . qidError(QIL) to A' = none .
+
+*** Given a set of maps, the function \texttt{sortMaps} returns the
+*** subset of sort maps in it.
+
+  var  MAP : Renaming .
+  var  MAPS : RenamingSet .
+  vars S S' A A' : Sort .
+  var  QIL : QidList .
+
+  op sortMaps : RenamingSet -> RenamingSet .
+
+  eq sortMaps(sort S to S') = sort S to S' .
+  eq sortMaps(((sort S to S'), MAPS))
+    = ((sort S to S'), sortMaps(MAPS)) .
+  eq sortMaps(MAP) = none [owise] .
+  eq sortMaps((MAP, MAPS)) = sortMaps(MAPS) [owise] .
+  eq sortMaps(none) = none .
+endfm
+
+fmod MOD-EXPR-2 is
+  inc META-MODULE .
+  pr FM-FMAP-2 .
+
+  op TUPLE`[_`] : NzNat -> ModuleExpression .
+  op POWER`[_`] : NzNat -> ModuleExpression .
+
+  eq ME:ModuleExpression * ( none ) = ME:ModuleExpression .
+endfm
+
+fmod MOD-NAME-2 is
+  inc MOD-EXPR-2 .
+  pr EXT-BOOL .
+
+  op parameterError : QidList -> [ParameterDecl] .
+
+  sort ModuleName .
+  subsorts Qid < ModuleExpression < ModuleName < Header .
+  op _{_}  : ModuleExpression ParameterDeclList -> Header [ctor] .
+  op pd : ParameterDecl -> ModuleName .
+  op nullHeader : -> Header .
+
+----  op getName : Header -> ModuleExpression .
+  op getParDecls : Header -> ParameterDeclList .
+
+  vars QI QI' : Qid .
+  var  ME : ModuleExpression .
+  vars PDL PDL' : ParameterDeclList .
+  var  PL : NeParameterList .
+  var  MN : ModuleName .
+
+----  eq getName(ME{PDL}) = ME .
+----  eq getName(MN) = MN .
+  eq getParDecls(ME{PDL}) = PDL .
+  eq getParDecls(MN) = nil .
+
+  op including_. : ModuleName -> Import [ctor] .
+  op extending_. : ModuleName -> Import [ctor] .
+  op protecting_. : ModuleName -> Import [ctor] .
+
+  op fth_is_sorts_.____endfth : Header ImportList SortSet SubsortDeclSet
+    OpDeclSet MembAxSet EquationSet -> FTheory [ctor gather (& & & & & & &)
+     format (d d d n++i ni d d ni ni ni ni n--i d)] .
+  op th_is_sorts_._____endth : Header ImportList SortSet SubsortDeclSet
+    OpDeclSet MembAxSet EquationSet RuleSet -> STheory
+    [ctor gather (& & & & & & & &)
+     format (d d d n++i ni d d ni ni ni ni ni n--i d)] .
+
+*** The function \texttt{labelInParameterDeclList} checks whether the quoted
+*** identifier given as first argument is used as a label in the list of
+*** parameters given as second argument.
+
+  op labelInParameterDeclList : Sort ParameterDeclList -> Bool .
+  eq labelInParameterDeclList(QI, (PDL, (QI :: ME), PDL')) = true .
+  eq labelInParameterDeclList(QI, PDL) = false [owise] .
+endfm
+
+fmod MOD-NAME-TO-QID-2 is
+  pr MOD-NAME-2 .
+  pr FM-EXT-QID-LIST-2 .
+
+  op header2Qid : Header -> Qid .
+  op header2QidList : Header -> QidList .
+  op parameterDecl2Qid : ParameterDecl -> Qid .
+  op parameterDecl2QidList : ParameterDecl -> QidList .
+  op parameterDeclList2Qid : ParameterDeclList -> Qid .
+  op parameterDeclList2QidList : ParameterDeclList -> QidList .
+
+  vars QI X : Qid .
+  var  QIL : QidList .
+  vars ME ME' : ModuleExpression .
+  var  PDL : ParameterDeclList .
+  var  PD : ParameterDecl .
+
+  eq header2Qid(QI) = QI .
+  eq header2Qid(nullHeader) = ' .
+  eq header2Qid(pd(X :: ME)) = qidList2Qid(header2QidList(pd(X :: ME))) .
+  eq header2QidList(pd(X :: ME)) = X ':: header2QidList(ME) .
+
+  eq header2QidList(QI) = QI .
+  eq header2QidList(nullHeader) = ' .
+
+  eq header2Qid((ME { PDL })) = qidList2Qid(header2QidList((ME { PDL }))) .
+  ceq header2QidList((ME { PDL }))
+    = (if QI == '\s then QIL else QIL QI fi
+       '`{ parameterDecl2QidList(PDL) '`} '\s)
+    if QIL QI := header2QidList(ME) .
+
+  eq parameterDecl2Qid(X :: ME) = qidList2Qid(X ':: header2Qid(ME)) .
+
+  eq parameterDeclList2Qid(PDL)
+    = qidList2Qid(parameterDeclList2QidList(PDL)) .
+
+  eq parameterDeclList2QidList(X :: ME) = X ':: header2QidList(ME) .
+  eq parameterDeclList2QidList((X :: ME, PDL))
+    = parameterDeclList2QidList(X :: ME) '`, parameterDeclList2QidList(PDL)
+    [owise] .
+endfm
+
+fmod FM-UNIT-2 is
+  pr FM-EXT-DECL-2 .
+  pr FM-O-O-DECL-2 .
+  pr MOD-NAME-TO-QID-2 .
+---  inc META-LEVEL + PRE-VARIANT .
+  inc META-LEVEL .
+
+  ---- pre-parsing declarations
+  op sd_:=_[_]. : Term Term AttrSet -> StratDefinition .
+  op csd_:=_if_[_]. : Term Term EqCondition AttrSet -> StratDefinition .
+
+  op moduleName : Import -> ModuleName .
+  eq moduleName(protecting MN .) = MN .
+  eq moduleName(protecting ME{PL} .) = ME .
+  eq moduleName(extending MN .) = MN .
+  eq moduleName(extending ME{PL} .) = ME .
+  eq moduleName(including MN .) = MN .
+  eq moduleName(including ME{PL} .) = ME .
+
+  op importError : QidList -> [ImportList] [ctor format (r o)] .
+  eq importError(QIL) importError(QIL') = importError(QIL QIL') .
+
+  sorts OModule OTheory Theory .
+  subsorts SModule < OModule < Module .
+  subsorts STheory < OTheory StratTheory < Theory < Module .
+
+  op noModule : -> Module .   *** Module
+  op unitError : QidList -> [Module] [ctor format (r o)] .
+  op getMsg : [Module] -> QidList .
+  eq getMsg(unitError(QIL)) = QIL .
+
+  op omod_is_sorts_.________endom : Header ImportList
+        SortSet SubsortDeclSet ClassDeclSet SubclassDeclSet OpDeclSet
+        MsgDeclSet MembAxSet EquationSet RuleSet -> OModule
+        [ctor
+         gather (& & & & & & & & & & &)
+         format (r! o r! n++io ni d d ni ni ni ni ni ni ni ni n--ir! o)] .
+  op oth_is_sorts_.________endoth : Header ImportList
+        SortSet SubsortDeclSet ClassDeclSet SubclassDeclSet OpDeclSet
+        MsgDeclSet MembAxSet EquationSet RuleSet -> OTheory
+        [ctor
+         gather (& & & & & & & & & & &)
+         format (r! o r! n++io ni d d ni ni ni ni ni ni ni ni n--ir! o)] .
+
+*** In addition to the constructor operators, the following functions are
+*** introduced in the \texttt{UNIT} module:
+*** \begin{itemize}
+*** \item A function \verb~_in_~ to check whether a given importation
+***       declaration is in a set of importation declarations or not.
+
+  op _in_ : Import ImportList -> Bool .
+
+*** \item Selector functions for the different components of a Module.
+
+  op getHeader : Module -> Header .
+  op getPars : Module -> ParameterDeclList .
+  op getClasses : Module -> ClassDeclSet .
+  op getSubclasses : Module -> SubclassDeclSet .
+  op getMsgs : Module -> MsgDeclSet .
+  op getStratDcls : Module -> StratDeclSet .
+  op getStratDefs : Module -> StratDefSet .
+
+*** \item Functions to change the value of each of the components of a Module.
+
+  op setName : Module ModuleExpression -> Module .
+  op setName : Module ParameterDecl -> Module .
+  op setPars : Module ParameterDeclList -> Module .
+  op setImports : Module ImportList -> Module .
+  op setSorts : Module SortSet -> Module .
+  op setSubsorts : Module SubsortDeclSet -> Module .
+  op setOps : Module OpDeclSet -> Module .
+  op setMbs : Module MembAxSet -> Module .
+  op setEqs : Module EquationSet -> Module .
+  op setRls : Module RuleSet ~> Module .
+  op setClasses : Module ClassDeclSet -> Module .
+  op setSubclasses : Module SubclassDeclSet -> Module .
+  op setMsgs : Module MsgDeclSet -> Module .
+  op setStratDefs : Module StratDefSet -> Module .
+  op setStratDcls : Module StratDeclSet -> Module .
+
+*** \item Functions to add new declarations to the set of declarations
+*** already in a unit.
+
+  op addImports : ImportList Module -> Module .
+  op addSorts : SortSet Module -> Module .
+  op addSubsorts : [SubsortDeclSet] Module -> Module .
+  op addOps : [OpDeclSet] Module -> Module .
+  op addMbs : MembAxSet Module -> Module .
+  op addEqs : EquationSet Module -> Module .
+  op addRls : RuleSet Module -> Module .
+  op addClasses : ClassDeclSet Module -> Module .
+  op addSubclasses : SubclassDeclSet Module -> Module .
+  op addMsgs : MsgDeclSet Module -> Module .
+  op addStratDefs : StratDefSet Module -> Module .
+  op addStratDcls : StratDeclSet Module -> Module .
+
+*** \item There are functions and constants to create empty modules of the
+***       different types. For example, the function \texttt{emptyFTheory}
+***       returns an empty functional theory. There is also a
+***       function \texttt{empty} which takes a module as argument and returns
+***       an empty module of the same type.
+
+  op emptyFModule : Header -> FModule .
+  op emptyFModule : -> FModule .
+  op emptySModule : -> SModule .
+  op emptyOModule : -> OModule .
+  op emptyStratModule : -> StratModule .
+  op emptyFTheory : -> FModule .
+  op emptySTheory : -> SModule .
+  op emptyOTheory : -> OModule .
+  op emptyStratTheory : -> StratModule .
+  op empty : Module -> Module .
+
+*** \item A function \texttt{addDecls} which returns the module resulting from
+***       adding all the declarations in the module passed as second argument
+***       to the module passed as first argument.
+
+  op addDecls : Module Module -> Module .
+
+*** \end{itemize}
+
+*** Note that some of the `set' and `add' functions are partial functions.
+
+  vars M M' M'' : Module .
+  vars QI V : Qid .
+  var  S : Sort .
+  vars SSDS SSDS' SSDS'' : SubsortDeclSet .
+  vars OPD OPD' : OpDecl .
+  vars OPDS OPDS' : OpDeclSet .
+  var  OPDS? : [OpDeclSet] .
+  var  At : Attr .
+  var  AtS : AttrSet .
+  vars MAS MAS' MbS : MembAxSet .
+  vars Eq Eq' : Equation .
+  vars EqS EqS' : EquationSet .
+  vars Rl Rl' : Rule .
+  vars RlS RlS' : RuleSet .
+  vars SS SS' : SortSet .
+  vars IL IL' : ImportList .
+  vars QIL QIL' : QidList .
+  vars PL PL' : ParameterList .
+  vars CDS CDS' : ClassDeclSet .
+  vars SCD SCD' : SubclassDecl .
+  vars SCDS SCDS' : SubclassDeclSet .
+  vars U U' : Module .
+  vars MDS MDS' : MsgDeclSet .
+  vars I I' : Import .
+  vars T T' T1 T1' T2 T2' : Term .
+  vars ME ME' : ModuleExpression .
+  vars PD PD' : ParameterDecl .
+  vars PDL PDL' : ParameterDeclList .
+  var  H : Header .
+  vars MN MN' : ModuleName .
+  var  Cd Cond Cond1 Cond2 : Condition .
+  vars StratDcls StratDcls' : StratDeclSet .
+  vars StratDefs StratDefs' : StratDefSet .
+  var  StratDcls? : [StratDeclSet] .
+  var  StratDefs? : [StratDefSet] .
+
+  eq I in (IL I IL') = true .
+  eq I in IL = false [owise] .
+
+  op theory : Module -> Bool .
+  eq theory(unitError(QIL)) = false .
+  eq theory(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = false .
+  eq theory(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = true .
+  eq theory(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = false .
+  eq theory(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth) = true .
+  eq theory(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = false .
+  eq theory(oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = true .
+  eq theory(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = false .
+  eq theory(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = true .
+
+*** Selection functions for units
+
+  eq getHeader(unitError(QIL)) = ' .
+  eq getHeader(noModule) = ' .
+  eq getHeader(mod ME is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = ME .
+  eq getHeader(mod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = ME .
+  eq getHeader(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = MN .
+  eq getHeader(fmod ME is IL sorts SS . SSDS OPDS MAS EqS endfm) = ME .
+  eq getHeader(fmod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm) = ME .
+  eq getHeader(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth) = MN .
+  eq getHeader(
+       omod ME is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = ME .
+  eq getHeader(
+       omod ME{PDL} is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = ME .
+  eq getHeader(
+       oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = MN .
+  eq getHeader(smod ME is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = ME .
+  eq getHeader(smod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = ME .
+  eq getHeader(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = MN .
+
+  eq getImports(unitError(QIL)) = nil .
+  eq getImports(noModule) = nil .
+  eq getImports(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = IL .
+  eq getImports(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = IL .
+  eq getImports(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = IL .
+  eq getImports(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = IL .
+  eq getImports(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = IL .
+  eq getImports(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = IL .
+  eq getImports(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = IL .
+  eq getImports(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = IL .
+
+  eq getPars(unitError(QIL)) = nil .
+  eq getPars(noModule) = nil .
+  eq getPars(mod ME is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = nil .
+  eq getPars(mod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = PDL .
+  eq getPars(mod nullHeader is IL sorts SS . SSDS OPDS MAS EqS RlS endm)
+    = nil .
+  eq getPars(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = nil .
+  eq getPars(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = nil .
+  eq getPars(fmod ME is IL sorts SS . SSDS OPDS MAS EqS endfm) = nil .
+  eq getPars(fmod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm) = PDL .
+  eq getPars(fmod nullHeader is IL sorts SS . SSDS OPDS MAS EqS endfm) = nil .
+  eq getPars(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth) = nil .
+  eq getPars(
+       omod ME is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = nil .
+  eq getPars(
+        omod ME{PDL} is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS
+        endom)
+    = PDL .
+  eq getPars(
+        omod nullHeader is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS
+        endom)
+    = nil .
+  eq getPars(
+       oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = nil .
+  eq getPars(smod ME is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = nil .
+  eq getPars(smod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = PDL .
+  eq getPars(smod nullHeader is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm)
+    = nil .
+  eq getPars(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = nil .
+  eq getPars(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = nil .
+
+  eq getSorts(unitError(QIL)) = none .
+  eq getSorts(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = SS .
+  eq getSorts(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = SS .
+  eq getSorts(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = SS .
+  eq getSorts(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = SS .
+  eq getSorts(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = SS .
+  eq getSorts(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = SS .
+  eq getSorts(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = SS .
+  eq getSorts(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = SS .
+
+  op getAllSorts : Module -> SortSet .
+  eq getAllSorts(M) = getSorts(M) .
+
+  eq getSubsorts(unitError(QIL)) = none .
+  eq getSubsorts(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = SSDS .
+  eq getSubsorts(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = SSDS .
+  eq getSubsorts(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = SSDS .
+  eq getSubsorts(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = SSDS .
+  eq getSubsorts(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = SSDS .
+  eq getSubsorts(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = SSDS .
+  eq getSubsorts(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = SSDS .
+  eq getSubsorts(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = SSDS .
+
+  eq getOps(unitError(QIL)) = none .
+  eq getOps(noModule) = none .
+  eq getOps(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = OPDS .
+  eq getOps(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = OPDS .
+  eq getOps(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = OPDS .
+  eq getOps(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = OPDS .
+  eq getOps(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = OPDS .
+  eq getOps(oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = OPDS .
+  eq getOps(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = OPDS .
+  eq getOps(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = OPDS .
+
+  eq getMbs(unitError(QIL)) = none .
+  eq getMbs(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = MAS .
+  eq getMbs(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = MAS .
+  eq getMbs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = MAS .
+  eq getMbs(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = MAS .
+  eq getMbs(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = MAS .
+  eq getMbs(oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = MAS .
+  eq getMbs(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = MAS .
+  eq getMbs(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = MAS .
+
+  eq getEqs(unitError(QIL)) = none .
+  eq getEqs(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = EqS .
+  eq getEqs(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = EqS .
+  eq getEqs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = EqS .
+  eq getEqs(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = EqS .
+  eq getEqs(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = EqS .
+  eq getEqs(oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = EqS .
+  eq getEqs(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = EqS .
+  eq getEqs(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = EqS .
+
+  eq getRls(unitError(QIL)) = none .
+  eq getRls(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = RlS .
+  eq getRls(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = RlS .
+  eq getRls(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = none .
+  eq getRls(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = none .
+  eq getRls(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = RlS .
+  eq getRls(oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = RlS .
+  eq getRls(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = RlS .
+  eq getRls(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = RlS .
+
+  eq getClasses(unitError(QIL)) = none .
+  eq getClasses(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = none .
+  eq getClasses(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = none .
+  eq getClasses(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = none .
+  eq getClasses(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = none .
+  eq getClasses(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = CDS .
+  eq getClasses(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = CDS .
+  eq getClasses(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = none .
+  eq getClasses(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = none .
+
+  eq getSubclasses(unitError(QIL)) = none .
+  eq getSubclasses(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = none .
+  eq getSubclasses(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = none .
+  eq getSubclasses(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = none .
+  eq getSubclasses(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = none .
+  eq getSubclasses(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = SCDS .
+  eq getSubclasses(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = SCDS .
+  eq getSubclasses(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = none .
+  eq getSubclasses(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = none .
+
+  eq getMsgs(unitError(QIL)) = none .
+  eq getMsgs(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = none .
+  eq getMsgs(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = none .
+  eq getMsgs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = none .
+  eq getMsgs(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = none .
+  eq getMsgs(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = MDS .
+  eq getMsgs(oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = MDS .
+  eq getMsgs(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = none .
+  eq getMsgs(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = none .
+
+  eq getStratDcls(unitError(QIL)) = none .
+  eq getStratDcls(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = none .
+  eq getStratDcls(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = none .
+  eq getStratDcls(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = none .
+  eq getStratDcls(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = none .
+  eq getStratDcls(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom) = none .
+  eq getStratDcls(oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth) = none .
+  eq getStratDcls(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = StratDcls .
+  eq getStratDcls(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = StratDcls .
+
+  eq getStratDefs(unitError(QIL)) = none .
+  eq getStratDefs(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm) = none .
+  eq getStratDefs(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth) = none .
+  eq getStratDefs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm) = none .
+  eq getStratDefs(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth) = none .
+  eq getStratDefs(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom) = none .
+  eq getStratDefs(oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth) = none .
+  eq getStratDefs(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm) = StratDefs .
+  eq getStratDefs(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth) = StratDefs .
+
+*** Set functions
+
+  eq setImports(unitError(QIL), IL) = unitError(QIL) .
+  eq setImports(noModule, IL) = noModule .
+  eq setImports(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, IL')
+    = mod H is IL' sorts SS . SSDS OPDS MAS EqS RlS endm .
+  eq setImports(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth, IL')
+    = th H is IL' sorts SS . SSDS OPDS MAS EqS RlS endth .
+  eq setImports(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, IL')
+    = fmod H is IL' sorts SS . SSDS OPDS MAS EqS endfm .
+  eq setImports(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth, IL')
+    = fth H is IL' sorts SS . SSDS OPDS MAS EqS endfth .
+  eq setImports(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, IL')
+    = omod H is IL' sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom .
+  eq setImports(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, IL')
+    = oth H is IL' sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth .
+  eq setImports(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, IL')
+    = smod H is IL' sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm .
+  eq setImports(sth H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, IL')
+    = sth H is IL' sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth .
+
+  eq setOps(unitError(QIL), OPDS) = unitError(QIL) .
+  eq setOps(noModule, OPDS) = noModule .
+  eq setOps(U, opDeclError(QIL) OPDS) = unitError(QIL) .
+  eq setOps(unitError(QIL), opDeclError(QIL') OPDS) = unitError(QIL QIL') .
+  eq setOps(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, OPDS')
+    = mod H is IL sorts SS . SSDS OPDS' MAS EqS RlS endm .
+  eq setOps(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, OPDS')
+    = th MN is IL sorts SS . SSDS OPDS' MAS EqS RlS endth .
+  eq setOps(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, OPDS')
+    = fmod H is IL sorts SS . SSDS OPDS' MAS EqS endfm .
+  eq setOps(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, OPDS')
+    = fth MN is IL sorts SS . SSDS OPDS' MAS EqS endfth .
+  eq setOps(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom,
+       OPDS')
+    = omod H is IL sorts SS . SSDS CDS SCDS OPDS' MDS MAS EqS RlS endom .
+  eq setOps(oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth,
+       OPDS')
+    = oth MN is IL sorts SS . SSDS CDS SCDS OPDS' MDS MAS EqS RlS endoth .
+  eq setOps(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, OPDS')
+    = smod H is IL sorts SS . SSDS OPDS' MAS EqS RlS StratDcls StratDefs endsm .
+  eq setOps(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, OPDS')
+    = sth MN is IL sorts SS . SSDS OPDS' MAS EqS RlS StratDcls StratDefs endsth .
+
+  eq setSubsorts(unitError(QIL), SSDS) = unitError(QIL) .
+  eq setSubsorts(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, SSDS')
+    = mod H is IL sorts SS . SSDS' OPDS MAS EqS RlS endm .
+  eq setSubsorts(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, SSDS')
+    = th MN is IL sorts SS . SSDS' OPDS MAS EqS RlS endth .
+  eq setSubsorts(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, SSDS')
+    = fmod H is IL sorts SS . SSDS' OPDS MAS EqS endfm .
+  eq setSubsorts(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, SSDS')
+    = fth MN is IL sorts SS . SSDS' OPDS MAS EqS endfth .
+  eq setSubsorts(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom,
+       SSDS')
+    = omod H is IL sorts SS . SSDS' CDS SCDS OPDS MDS MAS EqS RlS endom .
+  eq setSubsorts(
+       oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth,
+       SSDS')
+    = oth MN is IL sorts SS . SSDS' CDS SCDS OPDS MDS MAS EqS RlS endoth .
+  eq setSubsorts(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, SSDS')
+    = smod H is IL sorts SS . SSDS' OPDS MAS EqS RlS StratDcls StratDefs endsm .
+  eq setSubsorts(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, SSDS')
+    = sth MN is IL sorts SS . SSDS' OPDS MAS EqS RlS StratDcls StratDefs endsth .
+
+  eq setMbs(unitError(QIL), membAxError(QIL') MAS) = unitError(QIL QIL') .
+  eq setMbs(unitError(QIL), MAS) = unitError(QIL) .
+  eq setMbs(U, membAxError(QIL) MAS) = unitError(QIL) .
+  eq setMbs(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, MAS')
+    = mod H is IL sorts SS . SSDS OPDS MAS' EqS RlS endm .
+  eq setMbs(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, MAS')
+    = th MN is IL sorts SS . SSDS OPDS MAS' EqS RlS endth .
+  eq setMbs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, MAS')
+    = fmod H is IL sorts SS . SSDS OPDS MAS' EqS endfm .
+  eq setMbs(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, MAS')
+    = fth MN is IL sorts SS . SSDS OPDS MAS' EqS endfth .
+  eq setMbs(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, MAS')
+    = omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS' EqS RlS endom .
+  eq setMbs(
+       oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, MAS')
+    = oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS' EqS RlS endoth .
+  eq setMbs(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, MAS')
+    = smod H is IL sorts SS . SSDS OPDS MAS' EqS RlS StratDcls StratDefs endsm .
+  eq setMbs(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, MAS')
+    = sth MN is IL sorts SS . SSDS OPDS MAS' EqS RlS StratDcls StratDefs endsth .
+
+  eq setEqs(unitError(QIL), EqS) = unitError(QIL) .
+  eq setEqs(U, equationError(QIL) EqS?:[EquationSet]) = unitError(QIL) .
+  eq setEqs(unitError(QIL), equationError(QIL') EqS?:[EquationSet])
+    = unitError(QIL QIL') .
+  eq setEqs(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, EqS')
+    = mod H is IL sorts SS . SSDS OPDS MAS EqS' RlS endm .
+  eq setEqs(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, EqS')
+    = th MN is IL sorts SS . SSDS OPDS MAS EqS' RlS endth .
+  eq setEqs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, EqS')
+    = fmod H is IL sorts SS . SSDS OPDS MAS EqS' endfm .
+  eq setEqs(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, EqS')
+    = fth MN is IL sorts SS . SSDS OPDS MAS EqS' endfth .
+  eq setEqs(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, EqS')
+    = omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS' RlS endom .
+  eq setEqs(
+       oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, EqS')
+    = oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS' RlS endoth .
+  eq setEqs(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, EqS')
+    = smod H is IL sorts SS . SSDS OPDS MAS EqS' RlS StratDcls StratDefs endsm .
+  eq setEqs(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, EqS')
+    = sth MN is IL sorts SS . SSDS OPDS MAS EqS' RlS StratDcls StratDefs endsth .
+
+  var U? : [Module] .
+  var RlS? : [RuleSet] .
+
+  eq setRls(unitError(QIL), RlS?) = unitError(QIL) .
+  eq setRls(U?, ruleError(QIL) RlS?) = unitError(QIL) .
+  eq setRls(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, RlS')
+    = mod H is IL sorts SS . SSDS OPDS MAS EqS RlS' endm .
+  eq setRls(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, RlS')
+    = th MN is IL sorts SS . SSDS OPDS MAS EqS RlS' endth .
+  eq setRls(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, RlS)
+    = if RlS == none
+      then fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      fi .
+  eq setRls(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, RlS)
+    = if RlS == none
+      then fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth
+      else th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth
+      fi .
+  eq setRls(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, RlS')
+    = omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS' endom .
+  eq setRls(oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, RlS')
+    = oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS' endoth .
+  eq setRls(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, RlS')
+    = smod H is IL sorts SS . SSDS OPDS MAS EqS RlS' StratDcls StratDefs endsm .
+  eq setRls(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, RlS')
+    = sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS' StratDcls StratDefs endsth .
+
+  eq setSorts(unitError(QIL), SS) = unitError(QIL) .
+  eq setSorts(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, SS')
+    = mod H is IL sorts SS' . SSDS OPDS MAS EqS RlS endm .
+  eq setSorts(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, SS')
+    = th MN is IL sorts SS' . SSDS OPDS MAS EqS RlS endth .
+  eq setSorts(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, SS')
+    = fmod H is IL sorts SS' . SSDS OPDS MAS EqS endfm .
+  eq setSorts(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, SS')
+    = fth MN is IL sorts SS' . SSDS OPDS MAS EqS endfth .
+  eq setSorts(
+        omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, SS')
+    = omod H is IL sorts SS' . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom .
+  eq setSorts(
+        oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, SS')
+    = oth MN is IL sorts SS' . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth .
+  eq setSorts(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, SS')
+    = smod H is IL sorts SS' . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm .
+  eq setSorts(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, SS')
+    = sth MN is IL sorts SS' . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth .
+
+  eq setPars(mod ME is IL sorts SS . SSDS OPDS MAS EqS RlS endm, PDL)
+    = if PDL == nil
+      then mod ME is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      else mod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      fi .
+  eq setPars(mod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS endm, PDL')
+    = if PDL' == nil
+      then mod ME is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      else mod ME{PDL'} is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      fi .
+  eq setPars(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, PDL)
+    = th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth .
+  eq setPars(fmod ME is IL sorts SS . SSDS OPDS MAS EqS endfm, PDL)
+    = if PDL == nil
+      then fmod ME is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else fmod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm
+      fi .
+  eq setPars(fmod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm, PDL')
+    = if PDL' == nil
+      then fmod ME is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else fmod ME{PDL'} is IL sorts SS . SSDS OPDS MAS EqS endfm
+      fi .
+  eq setPars(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, PDL)
+    = fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth .
+  eq setPars(
+        omod ME is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom,
+        PDL)
+    = if PDL == nil
+      then omod ME is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom
+      else omod ME{PDL} is
+             IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS
+           endom
+      fi .
+  eq setPars(
+       omod ME{PDL} is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom,
+       PDL')
+    = if PDL' == nil
+      then omod ME is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom
+      else omod ME{PDL'} is
+             IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS
+           endom
+      fi .
+  eq setPars(
+        oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth,
+        PDL)
+    = oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth .
+  eq setPars(smod ME is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, PDL)
+    = if PDL == nil
+      then smod ME is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm
+      else smod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm
+      fi .
+  eq setPars(smod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, PDL')
+    = if PDL' == nil
+      then smod ME is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm
+      else smod ME{PDL'} is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm
+      fi .
+  eq setPars(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, PDL)
+    = sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth .
+
+  eq setClasses(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, CDS)
+    = if CDS == none
+      then fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else omod H is IL sorts SS . SSDS CDS none OPDS none MAS EqS none endom
+      fi .
+  eq setClasses(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth, CDS)
+    = if CDS == none
+      then fth H is IL sorts SS . SSDS OPDS MAS EqS endfth
+      else oth H is IL sorts SS . SSDS CDS none OPDS none MAS EqS none endoth
+      fi .
+  eq setClasses(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, CDS)
+    = if CDS == none
+      then mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      else omod H is IL sorts SS . SSDS CDS none OPDS none MAS EqS RlS endom
+      fi .
+  eq setClasses(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth, CDS)
+    = if CDS == none
+      then th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth
+      else oth H is IL sorts SS . SSDS CDS none OPDS none MAS EqS RlS endoth
+      fi .
+  eq setClasses(
+        omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom,
+        CDS')
+    = omod H is IL sorts SS . SSDS CDS' SCDS OPDS MDS MAS EqS RlS endom .
+  eq setClasses(
+        oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth,
+        CDS')
+    = oth H is IL sorts SS . SSDS CDS' SCDS OPDS MDS MAS EqS RlS endoth .
+  eq setClasses(M, CDS)
+    = unitError(header2QidList(getHeader(M)) 'not 'an 'object-oriented 'module)
+    [owise] .
+
+  eq setSubclasses(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, SCDS)
+    = if SCDS == none
+      then fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else omod H is IL sorts SS . SSDS none SCDS OPDS none MAS EqS none endom
+      fi .
+  eq setSubclasses(fth H is IL sorts SS . SSDS OPDS MAS EqS endfth, SCDS)
+    = if SCDS == none
+      then fth H is IL sorts SS . SSDS OPDS MAS EqS endfth
+      else oth H is IL sorts SS . SSDS none SCDS OPDS none MAS EqS none endoth
+      fi .
+  eq setSubclasses(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, SCDS)
+    = if SCDS == none
+      then mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      else omod H is IL sorts SS . SSDS none SCDS OPDS none MAS EqS RlS endom
+      fi .
+  eq setSubclasses(th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth, SCDS)
+    = if SCDS == none
+      then th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth
+      else oth H is IL sorts SS . SSDS none SCDS OPDS none MAS EqS RlS endoth
+      fi .
+  eq setSubclasses(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, SCDS')
+    = omod H is IL sorts SS . SSDS CDS SCDS' OPDS MDS MAS EqS RlS endom .
+  eq setSubclasses(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth,
+       SCDS')
+    = oth H is IL sorts SS . SSDS CDS SCDS' OPDS MDS MAS EqS RlS endoth .
+  eq setSubclasses(M, SCDS)
+    = unitError(header2QidList(getHeader(M)) 'not 'an 'object-oriented 'module)
+    [owise] .
+
+  eq setMsgs(
+       fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, MDS)
+    = if MDS == none
+      then fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else omod H is IL sorts SS . SSDS none none OPDS MDS MAS EqS none endom
+      fi .
+  eq setMsgs(
+       fth H is IL sorts SS . SSDS OPDS MAS EqS endfth, MDS)
+    = if MDS == none
+      then fth H is IL sorts SS . SSDS OPDS MAS EqS endfth
+      else oth H is IL sorts SS . SSDS none none OPDS MDS MAS EqS none endoth
+      fi .
+  eq setMsgs(
+       mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, MDS)
+    = if MDS == none
+      then mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      else omod H is IL sorts SS . SSDS none none OPDS MDS MAS EqS RlS endom
+      fi .
+  eq setMsgs(
+       th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth, MDS)
+    = if MDS == none
+      then th H is IL sorts SS . SSDS OPDS MAS EqS RlS endth
+      else oth H is IL sorts SS . SSDS none none OPDS MDS MAS EqS RlS endoth
+      fi .
+  eq setMsgs(
+       omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, MDS')
+    = omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS' MAS EqS RlS endom .
+  eq setMsgs(
+       oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, MDS')
+    = oth H is IL sorts SS . SSDS CDS SCDS OPDS MDS' MAS EqS RlS endoth .
+  eq setMsgs(M, MDS)
+    = unitError(header2QidList(getHeader(M)) 'not 'an 'object-oriented 'module)
+    [owise] .
+
+  eq setName(mod ME is IL sorts SS . SSDS OPDS MAS EqS RlS endm, ME')
+    = mod ME' is IL sorts SS . SSDS OPDS MAS EqS RlS endm .
+  eq setName(mod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS endm, ME')
+    = mod ME'{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS endm .
+  eq setName(fmod ME is IL sorts SS . SSDS OPDS MAS EqS endfm, ME')
+    = fmod ME' is IL sorts SS . SSDS OPDS MAS EqS endfm .
+  eq setName(fmod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm, ME')
+    = fmod ME'{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm .
+  eq setName(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, MN')
+    = fth MN' is IL sorts SS . SSDS OPDS MAS EqS endfth .
+  eq setName(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, MN')
+    = th MN' is IL sorts SS . SSDS OPDS MAS EqS RlS endth .
+  eq setName(omod ME is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, ME')
+    = omod ME' is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom .
+  eq setName(omod ME{PDL} is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, ME')
+    = omod ME'{PDL} is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom .
+  eq setName(oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, MN')
+    = oth MN' is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth .
+  eq setName(smod ME is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, ME')
+    = smod ME' is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm .
+  eq setName(smod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, ME')
+    = smod ME'{PDL} is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm .
+  eq setName(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, MN')
+    = sth MN' is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth .
+  eq setName(noModule, ME) = noModule .
+  eq setName(unitError(QIL), ME) = unitError(QIL) .
+
+  eq setName(mod nullHeader is IL sorts SS . SSDS OPDS MAS EqS RlS endm, ME')
+    = mod ME' is IL sorts SS . SSDS OPDS MAS EqS RlS endm .
+  eq setName(fmod nullHeader is IL sorts SS . SSDS OPDS MAS EqS endfm, ME')
+    = fmod ME' is IL sorts SS . SSDS OPDS MAS EqS endfm .
+  eq setName(fth nullHeader is IL sorts SS . SSDS OPDS MAS EqS endfth, MN)
+    = fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth .
+  eq setName(th nullHeader is IL sorts SS . SSDS OPDS MAS EqS RlS endth, MN)
+    = th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth .
+  eq setName(
+       omod nullHeader is
+         IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS
+       endom,
+       ME')
+    = omod ME' is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom .
+  eq setName(
+       oth nullHeader is
+         IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth,
+       MN)
+    = oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth .
+  eq setName(smod nullHeader is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, ME')
+    = smod ME' is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm .
+  eq setName(sth nullHeader is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, MN)
+    = sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth .
+  eq setName(noModule, ME) = noModule .
+  eq setName(unitError(QIL), ME) = unitError(QIL) .
+
+  eq setStratDcls(unitError(QIL), StratDcls?) = unitError(QIL) .
+----  eq setStratDcls(U?, ruleError(QIL) StratDcls?) = unitError(QIL) .
+  eq setStratDcls(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, StratDcls)
+    = if StratDcls == none
+      then mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      else smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls none endsm
+      fi .
+  eq setStratDcls(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, StratDcls)
+    = if StratDcls == none
+      then th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth
+      else sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls none endsth
+      fi .
+  eq setStratDcls(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, StratDcls)
+    = if StratDcls == none
+      then fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else smod H is IL sorts SS . SSDS OPDS MAS EqS none StratDcls none endsm
+      fi .
+  eq setStratDcls(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, StratDcls)
+    = if StratDcls == none
+      then fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth
+      else sth MN is IL sorts SS . SSDS OPDS MAS EqS none StratDcls none endsth
+      fi .
+  eq setStratDcls(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, StratDcls)
+    = if StratDcls == none
+      then omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom
+      else unitError(header2QidList(H) 'not 'a 'strat 'module)
+      fi .
+  eq setStratDcls(oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, StratDcls)
+    = if StratDcls == none
+      then oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth
+      else unitError(header2QidList(MN) 'not 'a 'strat 'module)
+      fi .
+  eq setStratDcls(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, StratDcls')
+    = smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls' StratDefs endsm .
+  eq setStratDcls(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, StratDcls')
+    = sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls' StratDefs endsth .
+
+  eq setStratDefs(unitError(QIL), StratDefs?) = unitError(QIL) .
+  eq setStratDefs(U?, stratDefError(QIL) StratDefs?) = unitError(QIL) .
+  eq setStratDefs(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm, StratDefs)
+    = if StratDefs == none
+      then mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm
+      else smod H is IL sorts SS . SSDS OPDS MAS EqS RlS none StratDefs endsm
+      fi .
+  eq setStratDefs(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth, StratDefs)
+    = if StratDefs == none
+      then th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth
+      else sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS none StratDefs endsth
+      fi .
+  eq setStratDefs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, StratDefs)
+    = if StratDefs == none
+      then fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm
+      else smod H is IL sorts SS . SSDS OPDS MAS EqS none none StratDefs endsm
+      fi .
+  eq setStratDefs(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth, StratDefs)
+    = if StratDefs == none
+      then fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth
+      else sth MN is IL sorts SS . SSDS OPDS MAS EqS none none StratDefs endsth
+      fi .
+  eq setStratDefs(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom, StratDefs)
+    = if StratDefs == none
+      then omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom
+      else unitError(header2QidList(H) 'not 'a 'strat 'module)
+      fi .
+  eq setStratDefs(oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth, StratDefs)
+    = if StratDefs == none
+      then oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth
+      else unitError(header2QidList(MN) 'not 'a 'strat 'module)
+      fi .
+  eq setStratDefs(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm, StratDefs')
+    = smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs' endsm .
+  eq setStratDefs(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth, StratDefs')
+    = sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs' endsth .
+
+*** Add functions
+
+  eq addSorts(SS, U) = setSorts(U, (SS ; getSorts(U))) .
+  eq addSorts(SS, unitError(QIL)) = unitError(QIL) .
+
+  eq addSubsorts(SSDS, U) = setSubsorts(U, (SSDS getSubsorts(U))) .
+  eq addSubsorts(subsortDeclError(QIL), U) = unitError(QIL) .
+  eq addSubsorts(SSDS, unitError(QIL)) = unitError(QIL) .
+
+  eq addOps(OPDS, U) = setOps(U, (OPDS getOps(U))) .
+  eq addOps(OPDS?, unitError(QIL)) = unitError(QIL) .
+  eq addOps(OPDS?, U) = U [owise] .
+
+  eq addMbs(MAS, U) = setMbs(U, (MAS getMbs(U))) .
+  eq addMbs(MAS, unitError(QIL)) = unitError(QIL) .
+  eq addEqs(EqS, U) = setEqs(U, (EqS getEqs(U))) .
+  eq addEqs(EqS, unitError(QIL)) = unitError(QIL) .
+  eq addRls(RlS, U) = setRls(U, (RlS getRls(U))) .
+  eq addRls(RlS, unitError(QIL)) = unitError(QIL) .
+  eq addRls(ruleError(QIL), U) = unitError(QIL) .
+  eq addImports(IL, U) = setImports(U, (getImports(U) IL)) .
+  eq addImports(IL, unitError(QIL)) = unitError(QIL) .
+  eq addClasses(CDS, U) = setClasses(U, (getClasses(U) CDS)) .
+  eq addClasses(CDS, unitError(QIL)) = unitError(QIL) .
+  eq addSubclasses(SCDS, U) = setSubclasses(U, (getSubclasses(U) SCDS)) .
+  eq addSubclasses(SCDS, unitError(QIL)) = unitError(QIL) .
+  eq addMsgs(MDS, U) = setMsgs(U, getMsgs(U) MDS) .
+  eq addMsgs(MDS, unitError(QIL)) = unitError(QIL) .
+  eq addStratDefs(StratDefs, U) = setStratDefs(U, StratDefs getStratDefs(U)) .
+  eq addStratDcls(StratDcls, U) = setStratDcls(U, StratDcls getStratDcls(U)) .
+
+*** Creation of empty units
+
+  eq emptyFModule(ME)
+    = fmod header2Qid(ME) is nil sorts none . none none none none endfm .
+  eq emptyFModule
+    = fmod nullHeader is nil sorts none . none none none none endfm .
+  eq emptySModule
+    = mod nullHeader is nil sorts none . none none none none none endm .
+  eq emptyOModule
+    = omod nullHeader is
+        nil sorts none . none none none none none none none none
+      endom .
+  eq emptyStratModule
+    = smod nullHeader is nil sorts none . none none none none none none none endsm .
+  eq emptyFTheory
+    = fth nullHeader is nil sorts none . none none none none endfth .
+  eq emptySTheory
+    = th nullHeader is nil sorts none . none none none none none endth .
+  eq emptyOTheory
+    = oth nullHeader is
+         nil sorts none . none none none none none none none none
+      endoth .
+  eq emptyStratTheory
+    = sth nullHeader is nil sorts none . none none none none none none none endsth .
+
+*** \texttt{empty} returns an empty unit of the same type of the one given as
+*** argument.
+
+  eq empty(mod H is IL sorts SS . SSDS OPDS MAS EqS RlS endm)
+    = (mod H is nil sorts none . none none none none none endm) .
+  eq empty(th MN is IL sorts SS . SSDS OPDS MAS EqS RlS endth)
+    = (th MN is nil sorts none . none none none none none endth) .
+  eq empty(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm)
+    = (fmod H is nil sorts none . none none none none endfm) .
+  eq empty(fth MN is IL sorts SS . SSDS OPDS MAS EqS endfth)
+    = (fth MN is nil sorts none . none none none none endfth) .
+  eq empty(omod H is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endom)
+    = (omod H is
+         nil sorts none . none none none none none none none none
+       endom) .
+  eq empty(oth MN is IL sorts SS . SSDS CDS SCDS OPDS MDS MAS EqS RlS endoth)
+    = (oth MN is
+         nil sorts none . none none none none none none none none
+       endoth) .
+  eq empty(smod H is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsm)
+   = (smod H is nil sorts none . none none none none none none none endsm) .
+  eq empty(sth MN is IL sorts SS . SSDS OPDS MAS EqS RlS StratDcls StratDefs endsth)
+   = (sth MN is nil sorts none . none none none none none none none endsth) .
+
+*** In the following \texttt{addDecls} function, the declarations of the unit
+*** given as second argument are added to the unit given as first argument.
+
+  eq addDecls(noModule, U) = U .
+  eq addDecls(U, noModule) = U .
+  eq addDecls(unitError(QIL), U) = unitError(QIL) .
+  eq addDecls(U, unitError(QIL)) = unitError(QIL) .
+  eq addDecls(U, U')
+    = addImports(getImports(U'),
+        addSorts(getSorts(U'),
+          addSubsorts(getSubsorts(U'),
+            addOps(getOps(U'),
+              addMbs(getMbs(U'),
+                addEqs(getEqs(U'),
+                  (if U' :: FModule or U' :: FTheory
+                   then U
+                   else addRls(getRls(U'),
+                          (if U' :: SModule or U' :: STheory
+                           then U
+                           else (if U' :: OModule or U' :: OTheory
+                                 then addClasses(getClasses(U'),
+                                        addSubclasses(getSubclasses(U'),
+                                          addMsgs(getMsgs(U'), U)))
+                                 else addStratDefs(getStratDefs(U'),
+                                        addStratDcls(getStratDcls(U'), U))
+                                 fi)
+                           fi))
+                   fi)))))))
+    [owise] .
+
+  op removeNonExecs : Module -> Module .
+  op removeNonExecs : MembAxSet -> MembAxSet .
+  op removeNonExecs : EquationSet -> EquationSet .
+  op removeNonExecs : RuleSet -> RuleSet .
+
+  ceq removeNonExecs(M)
+    = setRls(M'', removeNonExecs(getRls(M)))
+    if M' := setMbs(M, removeNonExecs(getMbs(M)))
+    /\ M'' := setEqs(M', removeNonExecs(getEqs(M))) .
+  eq removeNonExecs(unitError(QIL)) = unitError(QIL) .
+
+  eq removeNonExecs(mb T : S [nonexec AtS] . MbS) = removeNonExecs(MbS) .
+  eq removeNonExecs(cmb T : S if Cd [nonexec AtS] . MbS) = removeNonExecs(MbS) .
+  eq removeNonExecs(MbS) = MbS [owise] .
+
+  eq removeNonExecs(eq T = T' [nonexec AtS] . EqS) = removeNonExecs(EqS) .
+  eq removeNonExecs(ceq T = T' if Cd [nonexec AtS] . EqS) = removeNonExecs(EqS) .
+  eq removeNonExecs(EqS) = EqS [owise] .
+
+  eq removeNonExecs(rl T => T' [nonexec AtS] . RlS) = removeNonExecs(RlS) .
+  eq removeNonExecs(crl T => T' if Cd [nonexec AtS] . RlS) = removeNonExecs(RlS) .
+  eq removeNonExecs(RlS) = RlS [owise] .
+
+  *** moreGeneralEqs  ******************************
+  ---- An equation is more general than other if there is a substitution such that
+  ---- the more general equation with such a substitution applied is equal to the
+  ---- less general one.
+  op moreGeneralEqs : Module -> Module .
+  op moreGeneralRls : Module -> Module .
+  op $moreGeneralEqs : Module Module EquationSet EquationSet -> Module .
+  op $moreGeneralRls : Module Module RuleSet RuleSet -> Module .
+  op $moreGeneral : Module Equation Equation -> Bool .
+  op $moreGeneral : Module Rule Rule -> Bool .
+  op $moreGeneral : Module Condition Condition Term Term -> Bool .
+
+  eq moreGeneralEqs(M)
+    = $moreGeneralEqs(
+        M,
+        addOps((op '@/\@ : '@@@ '@@@ -> '@@@ [assoc] .
+                op '@--@ : 'Universal -> '@@@ [poly(1)] .
+                op '@--@ : 'Universal 'Universal -> '@@@ [poly(1 2)] .),
+               addSorts('@@@, M)),
+        getEqs(M), getEqs(M)) .
+  eq moreGeneralRls(M)
+    = $moreGeneralRls(
+        M,
+        addOps((op '@/\@ : '@@@ '@@@ -> '@@@ [assoc] .
+                op '@--@ : 'Universal -> '@@@ [poly(1)] .
+                op '@--@ : 'Universal 'Universal -> '@@@ [poly(1 2)] .),
+               addSorts('@@@, M)),
+        getRls(M), getRls(M)) .
+
+ ceq $moreGeneralEqs(M, M', Eq EqS, Eq Eq' EqS')
+    = $moreGeneralEqs(M, M', EqS, Eq' EqS')
+    if $moreGeneral(M', Eq', Eq) .
+  eq $moreGeneralEqs(M, M', EqS, EqS') = setEqs(M, EqS') [owise] .
+
+ ceq $moreGeneralRls(M, M', Rl RlS, Rl Rl' RlS')
+    = $moreGeneralRls(M, M', RlS, Rl' RlS')
+    if $moreGeneral(M', Rl', Rl) .
+  eq $moreGeneralRls(M, M', RlS, RlS') = setRls(M, RlS') [owise] .
+
+  eq $moreGeneral(M, Eq, Eq')
+    = sameKind(M, leastSort(M, lhs(Eq)), leastSort(M, lhs(Eq')))
+      and-then
+      $moreGeneral(M, cond(Eq), cond(Eq'), '@--@[lhs(Eq), rhs(Eq)], '@--@[lhs(Eq'), rhs(Eq')]) .
+
+  eq $moreGeneral(M, Rl, Rl')
+    = sameKind(M, leastSort(M, lhs(Rl)), leastSort(M, lhs(Rl')))
+      and-then
+      $moreGeneral(M, cond(Rl), cond(Rl'), '@--@[lhs(Rl), rhs(Rl)], '@--@[lhs(Rl'), rhs(Rl')]) .
+
+  eq $moreGeneral(M, T1 = T1' /\ Cond1, T2 = T2' /\ Cond2, T, T')
+    = sameKind(M, leastSort(M, T1), leastSort(M, T2))
+      and-then
+      $moreGeneral(M, Cond1, Cond2, '@/\@['@--@[T1, T1'], T], '@/\@['@--@[T2, T2'], T']) .
+  eq $moreGeneral(M, T1 := T1' /\ Cond1, T2 := T2' /\ Cond2, T, T')
+    = sameKind(M, leastSort(M, T1), leastSort(M, T2))
+      and-then
+      $moreGeneral(M, Cond1, Cond2, '@/\@['@--@[T1, T1'], T], '@/\@['@--@[T2, T2'], T']) .
+  eq $moreGeneral(M, T1 => T1' /\ Cond1, T2 => T2' /\ Cond2, T, T')
+    = sameKind(M, leastSort(M, T1), leastSort(M, T2))
+      and-then
+      $moreGeneral(M, Cond1, Cond2, '@/\@['@--@[T1, T1'], T], '@/\@['@--@[T2, T2'], T']) .
+  eq $moreGeneral(M, T1 : S /\ Cond1, T2 : S /\ Cond2, T, T')
+    = $moreGeneral(M, Cond1, Cond2, '@/\@['@--@[T1], T], '@/\@['@--@[T2], T']) .
+
+  eq $moreGeneral(M, nil, nil, T, T') = metaMatch(M, T, T', nil, 0) =/= noMatch .
+  eq $moreGeneral(M, Cond1, Cond2, T, T') = false [owise] .
+
+  op rmVariantAttrs : Module -> Module .
+  op $rmVariants : EquationSet -> EquationSet .
+  op $rmVariants : RuleSet -> RuleSet .
+  op $rmVariants : MembAxSet -> MembAxSet .
+  eq rmVariantAttrs(M) = setRls(setEqs(setMbs(M, $rmVariants(getMbs(M))), $rmVariants(getEqs(M))), $rmVariants(getRls(M))) .
+  eq rmVariantAttrs(unitError(QIL)) = unitError(QIL) .
+
+  eq $rmVariants(eq T = T' [variant AtS] . EqS) = (eq T = T' [variant AtS] .) $rmVariants(EqS) .
+  eq $rmVariants(ceq T = T' if Cond [variant AtS] . EqS) = (ceq T = T' if Cond [variant AtS] .) $rmVariants(EqS) .
+  eq $rmVariants(EqS) = EqS [owise] .
+
+  eq $rmVariants(rl T => T' [variant AtS] . RlS) = (rl T => T' [variant AtS] .) $rmVariants(RlS) .
+  eq $rmVariants(crl T => T' if Cond [variant AtS] . RlS) = (crl T => T' if Cond [variant AtS] .) $rmVariants(RlS) .
+  eq $rmVariants(RlS) = RlS [owise] .
+
+  eq $rmVariants(mb T : S [variant AtS] . MbS) = (mb T : S [variant AtS] .) $rmVariants(MbS) .
+  eq $rmVariants(cmb T : S if Cond [variant AtS] . MbS) = (cmb T : S if Cond [variant AtS] .) $rmVariants(MbS) .
+  eq $rmVariants(MbS) = MbS [owise] .
+endfm
+
+fmod MOVE-DOWN-2 is
+  pr FM-UNIT-2 .
+  pr CONVERSION .
+  pr FM-INT-LIST-2 .
+
+  op downTerm : Term -> [Term] .
+  op downModule : Term -> [Module] .
+  op downQid : Term -> [Qid] [memo] .
+  op downQidList : Term -> [QidList] .
+  op downTypes : Term -> [TypeList] .
+  op downSorts : Term -> [SortSet] .
+  op downSort : Term -> [Sort] .
+  op downModExp : Term -> [ModuleExpression] .
+  op downParList : Term -> [NeParameterList] .
+  op downNat : Term -> [Int] .
+  op downString : Term -> [String] .
+
+  op downResultPair : Term -> [ResultPair] .
+  op downTerm : TermList -> [Term] .
+  op downImports : TermList -> [ImportList] .
+  op downSubsorts : TermList -> [SubsortDeclSet] .
+  op downOps : TermList -> [OpDeclSet] .
+  op downEqCond : TermList -> [EqCondition] .
+  op downCond : TermList -> [Condition] .
+  op downMbs : TermList -> [MembAxSet] .
+  op downEqs : TermList -> [EquationSet] .
+  op downRls : TermList -> [RuleSet] .
+  op downAttrs : TermList -> [AttrSet] .
+  op downAttr : Term -> [Attr] .
+  op downHooks : TermList -> [HookList] .
+  op downMetaNat : Term -> [Term] .
+  op downNat : TermList -> [IntList] .
+
+  op downClasses : TermList -> [ClassDeclSet] .
+  op downMsgs : TermList -> [MsgDeclSet] .
+  op downSubclasses : TermList -> [SubclassDeclSet] .
+  op downClassAttrs : TermList -> [AttrDeclSet] .
+
+  op downStratDcls : TermList -> [StratDeclSet] .
+  op downStratDefs : TermList -> [StratDefSet] .
+
+  vars T T' T'' T''' T1 T2 T3 T4 T5 T6 T7 T8 T9 T10 T11 T12 : Term .
+  vars TL TL' : TermList .
+  vars NTL NTL' : NeTermList .
+  vars QI QI' F V L : Qid .
+  var  Ct : Constant .
+  var  M : Module .
+  var  Tp : Type .
+
+  eq downResultPair('`{_`,_`}[T, T']) = {downTerm(T), downTerm(T')} .
+
+  eq downModule('fmod_is_sorts_.____endfm[T1, T2, T3, T4, T5, T6, T7])
+    = (fmod downModExp(T1) is
+         downImports(T2)
+         sorts downSorts(T3) .
+         downSubsorts(T4)
+         downOps(T5)
+         downMbs(T6)
+         downEqs(T7)
+       endfm) .
+  eq downModule('mod_is_sorts_._____endm[T1, T2, T3, T4, T5, T6, T7, T8])
+    = (mod downModExp(T1) is
+         downImports(T2)
+         sorts downSorts(T3) .
+         downSubsorts(T4)
+         downOps(T5)
+         downMbs(T6)
+         downEqs(T7)
+         downRls(T8)
+       endm) .
+  eq downModule('omod_is_sorts_.________endom[T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11])
+    = (omod downModExp(T1) is
+         downImports(T2)
+         sorts downSorts(T3) .
+         downSubsorts(T4)
+         downClasses(T5)
+         downSubclasses(T6)
+         downOps(T7)
+         downMsgs(T8)
+         downMbs(T9)
+         downEqs(T10)
+         downRls(T11)
+       endom) .
+   eq downModule('smod_is_sorts_._____endm[T1, T2, T3, T4, T5, T6, T7, T8, T9, T10])
+     = (smod downModExp(T1) is
+          downImports(T2)
+          sorts downSorts(T3) .
+          downSubsorts(T4)
+          downOps(T5)
+          downMbs(T6)
+          downEqs(T7)
+          downRls(T8)
+          downStratDcls(T9)
+          downStratDefs(T10)
+        endsm) .
+
+  ----  op _{_} : ModuleExpression NeParameterList -> ModuleExpression [ctor ditto] .
+  ----  op _+_ : ModuleExpression ModuleExpression -> ModuleExpression [ctor assoc comm] .
+  ----  op _*(_) : ModuleExpression RenamingSet -> ModuleExpression
+  eq downModExp(Ct) = downQid(Ct) .
+  eq downModExp('_`{_`}[T, T']) = downModExp(T) { downParList(T') } .
+
+  eq downParList(Ct) = downQid(Ct) .
+  eq downParList('_`,_[T, T']) = downParList(T), downParList(T') .
+
+  eq downImports('nil.ImportList) = nil .
+  eq downImports('__[TL]) = downImports(TL) .
+  eq downImports('including_.[T]) = (including downModExp(T) .) .
+  eq downImports('extending_.[T]) = (extending downModExp(T) .) .
+  eq downImports('protecting_.[T]) = (protecting downModExp(T) .) .
+  eq downImports((NTL, NTL')) = (downImports(NTL) downImports(NTL')) .
+
+  eq downSubsorts('none.SubsortDeclSet) = none .
+  eq downSubsorts('__[TL]) = downSubsorts(TL) .
+  eq downSubsorts('subsort_<_.[T, T']) = (subsort downQid(T) < downQid(T') .) .
+  eq downSubsorts((NTL, NTL')) = (downSubsorts(NTL) downSubsorts(NTL')) .
+
+  eq downOps('none.OpDeclSet) = none .
+  eq downOps('__[TL]) = downOps(TL) .
+  eq downOps('op_:_->_`[_`].[Ct, T, T', T''])
+    = (op downQid(Ct) : downTypes(T) -> downQid(T') [downAttrs(T'')] .) .
+  eq downOps((NTL, NTL')) = (downOps(NTL) downOps(NTL')) .
+
+  eq downAttrs('none.AttrSet) = none .
+  eq downAttrs('__[TL]) = downAttrs(TL) .
+  ceq downAttrs((TL, TL')) = (downAttr(TL) downAttrs(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downAttrs(T) = downAttr(T) [owise].
+
+  eq downAttr('assoc.Attr) = assoc .
+  eq downAttr('comm.Attr) = comm .
+  eq downAttr('idem.Attr) = idem .
+  eq downAttr('id[T]) = id(downTerm(T)) .
+  eq downAttr('left-id[T]) = left-id(downTerm(T)) .
+  eq downAttr('right-id[T]) = right-id(downTerm(T)) .
+  eq downAttr('poly[T]) = poly(downNat(T)) .
+  eq downAttr('strat[T]) = strat(downNat(T)) .
+  eq downAttr('memo.Attr) = memo .
+  eq downAttr('prec[T]) = prec(downNat(T)) .
+  eq downAttr('gather[T]) = gather(downQidList(T)) .
+  eq downAttr('ctor.Attr) = ctor .
+  eq downAttr('special[T]) = special(downHooks(T)) .
+  eq downAttr('iter.Attr) = iter .
+  eq downAttr('frozen[T]) = frozen(downNat(T)) .
+  eq downAttr('label[T]) = label(downQid(T)) .
+  eq downAttr('config.Attr) = config .
+  eq downAttr('object.Attr) = object .
+  eq downAttr('portal.Attr) = portal .
+  eq downAttr('msg.Attr) = msg .
+  eq downAttr('nonexec.Attr) = nonexec .
+  eq downAttr('variant.Attr) = variant .
+----  eq downAttr('metadata`(_`)['token[T]]) = metadata(downString(downQid(T))) .
+  eq downAttr('owise.Attr) = owise .
+  eq downAttr('metadata[T]) = metadata(substr(string(T), 1, find(string(T), "\".String", 0) + (- 1))) .
+  eq downAttr('format[T]) = format(downQidList(T)) .
+
+  eq downHooks('__[TL]) = downHooks(TL) .
+  eq downHooks('id-hook[T, T']) = id-hook(downQid(T), downQidList(T')) .
+  eq downHooks('op-hook[T, T', T'', T3])
+    = op-hook(downQid(T), downQid(T'), downQidList(T''), downQid(T3)) .
+  eq downHooks('term-hook[T, T']) = term-hook(downQid(T), downTerm(T')) .
+  eq downHooks((NTL, NTL')) = downHooks(NTL) downHooks(NTL') .
+
+----  eq downTerm(T) = downTerm(T, qidError('\r 'Error: '\o 'Incorrect 'term. '\n)) .
+  eq downTerm(QI) = downQid(QI) .
+  eq downTerm('_`[_`][T, T']) = downQid(T)[downTerm(T')] .
+  eq downTerm('_`,_[T, TL]) = (downTerm(T), downTerm(TL)) .
+  eq downTerm((T, NTL)) = (downTerm(T), downTerm(NTL)) .
+  eq downTerm(F[TL])
+    = qidError('\r 'Error: '\o 'Incorrect 'term. '\n) [owise] .
+
+  eq downEqCond('_/\_[TL]) = downEqCond(TL) .
+  eq downEqCond('_=_[T, T']) = downTerm(T) = downTerm(T') .
+  eq downEqCond('_:_[T, T']) = downTerm(T) : downSort(T') .
+  eq downEqCond('_:=_[T, T']) = downTerm(T) := downTerm(T') .
+  eq downEqCond((NTL, NTL')) = downEqCond(NTL) /\ downEqCond(NTL') .
+
+  eq downCond('_/\_[TL]) = downCond(TL) .
+  eq downCond('_=_[T, T']) = downEqCond('_=_[T, T']) .
+  eq downCond('_:_[T, T']) = downEqCond('_:_[T, T']) .
+  eq downCond('_:=_[T, T']) = downEqCond('_:=_[T, T']) .
+  eq downCond('_=>_[T, T']) = downTerm(T) => downTerm(T') .
+  eq downCond((NTL, NTL')) = downCond(NTL) /\ downCond(NTL') .
+
+  eq downMbs('none.MembAxSet) = none .
+  eq downMbs('__[TL]) = downMbs(TL) .
+  eq downMbs('mb_:_`[_`].[T, T', T''])
+    = (mb downTerm(T) : downSort(T') [downAttrs(T'')] .) .
+  eq downMbs('cmb_:_if_`[_`].[T, T', T'', T3])
+    = (cmb downTerm(T) : downSort(T') if downEqCond(T'') [downAttrs(T3)] .) .
+  eq downMbs((NTL, NTL')) = (downMbs(NTL) downMbs(NTL')) .
+
+  eq downEqs('none.EquationSet) = none .
+  eq downEqs('__[TL]) = downEqs(TL) .
+  eq downEqs('eq_=_`[_`].[T, T', T''])
+    = (eq downTerm(T) = downTerm(T') [downAttrs(T'')] .) .
+  eq downEqs('ceq_=_if_`[_`].[T, T', T'', T3])
+    = (ceq downTerm(T) = downTerm(T') if downEqCond(T'') [downAttrs(T3)] .) .
+  eq downEqs((NTL, NTL')) = (downEqs(NTL) downEqs(NTL')) .
+
+  eq downRls('none.RuleSet) = none .
+  eq downRls('__[TL]) = downRls(TL) .
+  eq downRls('rl_=>_`[_`].[T, T', T''])
+    = (rl downTerm(T) => downTerm(T') [downAttrs(T'')] .) .
+  eq downRls('crl_=>_if_`[_`].[T, T', T'', T3])
+    = (crl downTerm(T) => downTerm(T') if downCond(T'') [downAttrs(T3)] .) .
+  eq downRls((NTL, NTL')) = (downRls(NTL) downRls(NTL')) .
+
+  eq downSorts('none.EmptyQidSet) = none .
+  eq downSorts(('_;_[TL], TL')) = (downSorts(TL) ; downSorts(TL')) .
+  eq downSorts((QI, TL)) = (downSort(QI) ; downSorts(TL)) .
+  eq downSorts(empty) = none .
+
+  eq downSort(Ct) = downQid(Ct) .
+
+  eq downTypes('nil.TypeList) = nil .
+  eq downTypes(('__[TL], TL')) = (downTypes(TL) downTypes(TL')) .
+  eq downTypes((QI, TL)) = (downSort(QI) downTypes(TL)) .
+  eq downTypes(empty) = nil .
+
+  eq downQidList('nil.TypeList) = nil .
+  eq downQidList(('__[TL], TL')) = (downQidList(TL) downQidList(TL')) .
+  eq downQidList((QI, TL)) = (downQid(QI) downQidList(TL)) .
+  eq downQidList(empty) = nil .
+
+  eq downQid(Ct)
+    = qid(substr(string(getName(Ct)), 1, length(string(getName(Ct))))) .
+
+  eq downMetaNat(QI)
+    = qid(substr(string(getName(QI)), 1, length(string(getName(QI))))
+          + ".Nat") .
+
+----  eq downNat(T) = downTerm(T, numberError('Error: 'non 'valid 'metaterm)) .
+  ceq downNat(QI)
+    = trunc(rat(string(getName(QI)), 10))
+    if getType(QI) == 'Nat or getType(QI) == 'NzNat .
+  ceq downNat(QI)
+    = if substr(string(getName(QI)), 0 ,1) == "-"
+      then - trunc(rat(substr(string(getName(QI)), 1,
+                            length(string(getName(QI)))), 10))
+      else trunc(rat(string(getName(QI)), 10))
+      fi
+    if getType(QI) == 'Int or getType(QI) == 'NzInt .
+  eq downNat('0.Zero) = 0 .
+  eq downNat('s_['0.Zero]) = 1 .
+  ceq downNat(F['0.Zero])
+    = trunc(rat(substr(string(F), 3, 2), 10))
+    if substr(string(F), 0, 3) = "s_^" .
+
+  eq downString(QI) = substr(string(QI), 1, _-_(length(string(QI)), 2)) .
+
+  eq downNat('__[TL]) = downNat(TL) .
+  ceq downNat((TL, TL')) = (downNat(TL) downNat(TL')) if TL =/= empty /\ TL' =/= empty .
+
+  eq downClasses('none.ClassDeclSet) = none .
+  eq downClasses('__[TL]) = downClasses(TL) .
+  ceq downClasses((TL, TL')) = (downClasses(TL) downClasses(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downClasses('class_|_.[T, T']) = (class downSort(T) | downClassAttrs(T') .) .
+
+  eq downClassAttrs('none.AttrDeclSet) = none .
+  eq downClassAttrs('_`,_[TL]) = downClassAttrs(TL) .
+  ceq downClassAttrs((TL, TL')) = (downClassAttrs(TL), downClassAttrs(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downClassAttrs('attr_:_[T, T']) = (attr downQid(T) : downSort(T')) .
+
+  eq downSubclasses('none.SubclassDeclSet) = none .
+  eq downSubclasses('__[TL]) = downSubclasses(TL) .
+  ceq downSubclasses((TL, TL')) = (downSubclasses(TL) downSubclasses(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downSubclasses('subclass_<_.[T, T']) = (subclass downQid(T) < downQid(T') .) .
+
+  eq downMsgs('none.MsgDeclSet) = none .
+  eq downMsgs('__[TL]) = downMsgs(TL) .
+ ceq downMsgs((TL, TL')) = (downMsgs(TL) downMsgs(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downMsgs('msg_:_->_.[Ct, T, T'])
+    = (msg downQid(Ct) : downTypes(T) -> downQid(T') .) .
+
+  eq downStratDcls('none.StratDeclSet) = none .
+  eq downStratDcls('__[TL]) = downStratDcls(TL) .
+ ceq downStratDcls((TL, TL')) = (downStratDcls(TL) downStratDcls(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downStratDcls('strat_:_@_`[_`].[Ct, T, T', T''])
+    = (strat downQid(Ct) : downTypes(T) @ downQid(T') [downAttrs(T'')] .) .
+
+  eq downStratDefs('none.StratDefSet) = none .
+  eq downStratDefs('__[TL]) = downStratDefs(TL) .
+ ceq downStratDefs((TL, TL')) = (downStratDefs(TL) downStratDefs(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downStratDefs('sd_:=_`[_`].[T, T', T''])
+   = (sd downStrategy(T) := downStrategy(T') [downAttrs(T'')] .) .
+  eq downStratDefs('csd_:=_if_`[_`].[T, T', T'', T'''])
+   = (csd downStrategy(T) := downStrategy(T') if downCond(T'') [downAttrs(T''')] .) .
+
+  op downStrategy : TermList -> Strategy .
+  eq downStrategy('empty.StrategyList) = empty .
+  eq downStrategy('_`,_[T, T']) = downStrategy(T'), downStrategy(T') .
+ ceq downStrategy((TL, TL')) = (downStrategy(TL), downStrategy(TL')) if TL =/= empty /\ TL' =/= empty .
+  eq downStrategy('fail.Strategy) = fail .
+  eq downStrategy('idle.Strategy) = idle .
+  eq downStrategy('all.Strategy) = all .
+  eq downStrategy('_`[_`]`{_`}[T, T', T''])
+    = downQid(T) [ downSubstitution(T') ]{ downStrategy(T'') } .
+  eq downStrategy('top[T]) = top( downStrategy(T) ) .
+  eq downStrategy('match_s.t._[T, T']) = match downTerm(T) s.t. downCond(T') .
+  eq downStrategy('xmatch_s.t._[T, T']) = xmatch downTerm(T) s.t. downCond(T') .
+  eq downStrategy('amatch_s.t._[T, T']) = amatch downTerm(T) s.t. downCond(T') .
+  eq downStrategy('_|_[T, T']) = downStrategy(T) | downStrategy(T') .
+  eq downStrategy('_;_[T, T']) = downStrategy(T) ; downStrategy(T') .
+  eq downStrategy('_or-else_[T, T']) = downStrategy(T) or-else downStrategy(T') .
+  eq downStrategy('_+[T]) = downStrategy(T) + .
+  eq downStrategy('_?_:_[T, T', T'']) = downStrategy(T) ? downStrategy(T') : downStrategy(T'') .
+  eq downStrategy('matchrew_s.t._by_[T, T', T''])
+    = matchrew downTerm(T) s.t. downCond(T') by downUsingPairSet(T'') .
+  eq downStrategy('xmatchrew_s.t._by_[T, T', T''])
+    = matchrew downTerm(T) s.t. downCond(T') by downUsingPairSet(T'') .
+  eq downStrategy('amatchrew_s.t._by_[T, T', T''])
+    = matchrew downTerm(T) s.t. downCond(T') by downUsingPairSet(T'') .
+  eq downStrategy('one[T]) = one( downStrategy(T) ) .
+  eq downStrategy('_*[T]) = downStrategy(T) * .
+  eq downStrategy('_![T]) = downStrategy(T) ! .
+  eq downStrategy('not[T]) = not(downStrategy(T)) .
+  eq downStrategy('test[T]) = test(downStrategy(T)) .
+  eq downStrategy('try[T]) = try(downStrategy(T)) .
+
+  op downCallStrategy : TermList -> CallStrategy .
+  eq downCallStrategy('_`[`[_`]`][T, T']) = downQid(T) [[ downTerm(T') ]] .
+
+  op downUsingPairSet : TermList -> UsingPairSet .
+  eq downUsingPairSet('_`,_[TL]) = downUsingPairSet(TL) .
+ ceq downUsingPairSet((TL, TL'))
+    = (downUsingPairSet(TL), downUsingPairSet(TL'))
+    if TL =/= empty /\ TL' =/= empty .
+  eq downUsingPairSet('_using_[T, T']) = downQid(T) using downStrategy(T') .
+
+  op downSubstitution : TermList -> Substitution .
+  eq downSubstitution('none.Substitution) = none .
+  eq downSubstitution('_;_[T, T']) = downSubstitution(T) ; downSubstitution(T') .
+ ceq downSubstitution((TL, TL'))
+    = (downSubstitution(TL) ; downSubstitution(TL'))
+    if TL =/= empty /\ TL' =/= empty .
+  eq downSubstitution('_<-_[T, T']) = downQid(T) <- downTerm(T') .
+endfm
+

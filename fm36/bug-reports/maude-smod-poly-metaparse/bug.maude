@@ -1,0 +1,22 @@
+---- Core Maude bug (experimental build; Maude 3.5.1 returns the result at once):
+---- metaParse loops (100% CPU, constant memory, ^C has no effect) on a strategy
+---- module that declares a polymorphic operator and does not import BOOL.
+---- The same module as a mod or fmod parses at once.
+
+red in META-LEVEL :
+  metaParse(mod 'T is nil sorts '@@@ ; 'S . none
+              op 'a : nil -> 'S [none] .
+              op 'b : nil -> 'S [none] .
+              op '_=_ : 'Universal 'Universal -> '@@@ [poly(1 2)] .
+              none none none endm,
+            none, 'a '= 'b, '@@@) .
+---- result: {'_=_['a.S, 'b.S], '@@@}
+
+red in META-LEVEL :
+  metaParse(smod 'T is nil sorts '@@@ ; 'S . none
+              op 'a : nil -> 'S [none] .
+              op 'b : nil -> 'S [none] .
+              op '_=_ : 'Universal 'Universal -> '@@@ [poly(1 2)] .
+              none none none none none endsm,
+            none, 'a '= 'b, '@@@) .
+---- expected: {'_=_['a.S, 'b.S], '@@@}

@@ -1,0 +1,23 @@
+load hanoi.fm
+(show module HANOI .)
+load hanoi-aux.fm
+(show module HANOI-AUX .)
+
+(smod HANOI-SOLVE is
+  protecting HANOI .
+  protecting HANOI-AUX .
+
+  strat moveAll : Nat Nat Nat @ Hanoi .
+
+  vars S T C M : Nat .
+
+  sd moveAll(S, S, C) := idle .
+  sd moveAll(S, T, 0) := idle .
+  sd moveAll(S, T, s(C)) := moveAll(S, third(S, T), C) ;
+                            (move[S <- S, T <- T] ;
+                            moveAll(third(S, T), T, C)) .
+endsm)
+
+(show module HANOI-SOLVE .)
+
+(srew (0)[3 2 1] (1)[nil] (2)[nil] using moveAll(0, 2, 3) .)

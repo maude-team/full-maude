@@ -1,0 +1,361 @@
+---- ~/Maude/2026-06-29/maude axCohComplete.maude 
+
+load tuple.maude
+
+fmod AX-COHERENCE-COMPLETION-OPTIONS is
+  sort Options .
+  ---- options(BEqs, BMbAxs, BRls, Bool?) means whether to complete equations (BEqs), membership axioms (BMbAxs), and rules (BRls) and whether to go on with the BOOL module
+  op options : Bool Bool Bool Bool -> Options . 
+endfm
+
+view Options from TRIV to AX-COHERENCE-COMPLETION-OPTIONS is
+  sort Elt to Options .
+endv
+
+view SystemMsgList from TRIV to SYSTEM-MESSAGE is
+  sort Elt to SystemMsgList .
+endv
+
+fmod AX-COHERENCE-COMPLETION is
+  inc MODULE-TRANSFORMER .
+  pr (TUPLE(2) * (op p1_ to getOpts, op p2_ to getMsg)){Options, SystemMsgList} .
+
+  vars V W : Variable .
+  var  C : Constant .
+  var  FM : FModule .
+  var  M : Module .
+  var  N : Nat .
+  vars T T' T'' LHS RHS : Term .
+  vars Subst Subst' : Substitution .
+  vars F QI : Qid .
+  var  TL : TermList .
+  vars AtS AtS' : AttrSet .
+  vars Tp Tp' Tp'' Tp''' : Type .
+  vars TpL TpL' : TypeList .
+  var  Rl : Rule .
+  var  RlS : RuleSet .
+  var  Eq : Equation .
+  vars EqS EqS' : EquationSet .
+  var  ODS : OpDeclSet .
+  var  Cond : Condition .
+  vars QIL OPT : QidList .
+  var  At : Attr .
+  var  H : Header .
+  vars IL IL' : ImportList .
+  var  SS : SortSet .
+  var  SSDS : SubsortDeclSet .
+  var  OPDS : OpDeclSet .
+  var  MAS : MembAxSet .
+  vars ME ME' : ModuleExpression .
+  var  PDL : ParameterDeclList .
+  vars B1 B2 B3 B4 : Bool .
+  var  Msgs : SystemMsgList .
+  vars QIAx QIB : Qid .
+  var  Opts : Options .
+
+  ---- the transformation operator is the one that returns a TransformResult
+  op t : ModuleList QidList -> TransformResult .
+  eq t(nil, OPT) = {nil, nil} .
+ ceq t(M, OPT) 
+    = {nil, warning("Completion not supported on non-functional modules.")} 
+    if not M :: FModule .
+ ceq t(fmod H:Header is
+         I:ImportList
+         sorts S:SortSet .
+         SS:SubsortDeclSet
+         OD:OpDeclSet
+         MA:MembAxSet
+         E:EquationSet 
+       endfm,
+       OPT) 
+    = if B2 
+      then {nil, warning("Completion of membership axioms not supported.")} 
+      else if B3 
+           then {nil, warning("Completion of rules not supported.")} 
+           else {fmod H:Header is
+                   'AX-COHERENCE-COMPLETION(OPT, B4){I:ImportList}
+                   sorts S:SortSet .
+                   SS:SubsortDeclSet
+                   OD:OpDeclSet
+                   MA:MembAxSet
+                   axCohComplete(
+                    fmod H:Header is
+                      I:ImportList
+                      sorts S:SortSet .
+                      SS:SubsortDeclSet
+                      OD:OpDeclSet
+                      MA:MembAxSet
+                      E:EquationSet 
+                    endfm,
+                    OD:OpDeclSet,
+                    E:EquationSet)  
+                 endfm, 
+                 nil} 
+           fi
+      fi
+    if (options(B1, B2, B3, B4), Msgs) := parseOptions(OPT) .
+
+  op _(_,_){_} : Qid QidList Bool ImportList -> ImportList .
+  eq F(OPT, B4){protecting(ME) . IL} = protecting ?(F, OPT, B4, ME) . F(OPT, B4){IL} .
+  eq F(OPT, B4){extending(ME) . IL} = extending ?(F, OPT, B4, ME) . F(OPT, B4){IL} .
+  eq F(OPT, B4){generated-by(ME) . IL} = generated-by ?(F, OPT, B4, ME) . F(OPT, B4){IL} .
+  eq F(OPT, B4){including(ME) . IL} = including ?(F, OPT, B4, ME) . F(OPT, B4){IL} .
+  eq F(OPT, B4){(nil).ImportList} = nil .
+
+  op ? : Qid QidList Bool ModuleExpression -> ModuleExpression .
+  eq ?(F, OPT, true, 'BOOL) = 'BOOL .
+  eq ?(F, OPT, B4, ME) = F[ME](OPT) [owise] .
+
+  ---- Options may be given using literals 'eqs', 'mbs', and 'rls' directly, in any order, 
+  ---- or as flags 'eqs = true' or 'eqs = false', etc. in any order, separeated by commas.
+  ---- By default, all options are false, i.e., no completion is performed.
+  ---- E.g., t(M, 'eqs 'mbs) means to complete equations and membership axioms, but not rules.
+  ---- E.g., t(M, 'eqs '= 'true '`, 'mbs '= 'false '`, 'rls '= 'true) means to complete equations and rules, 
+  ---- but not membership axioms. 
+  ---- E.g., t(M, 'eqs '`, 'mbs '= 'true) means to complete equations and membership axioms, but not rules.
+  op parseOptions : QidList -> Tuple{Options, SystemMsgList} .
+  op parseOptions : QidList Options SystemMsgList -> Tuple{Options, SystemMsgList} .
+  op parseOptions : QidList Options -> Tuple{Options, SystemMsgList} .
+
+  eq parseOptions(nil) = (options(false, false, false, false), nil) . 
+  eq parseOptions(QIL) = parseOptions(QIL, options(false, false, false, false), nil) . 
+
+  eq parseOptions(QIAx '`, QIL, Opts, Msgs) = parseOptions(QIAx '= 'true '`, QIL, Opts, Msgs) .
+  eq parseOptions(QIAx, Opts, Msgs) = parseOptions(QIAx '= 'true, Opts, Msgs) .
+  eq parseOptions(QIAx '= QIB '`, QIL, Opts, Msgs) 
+    = parseOptions(QIL, getOpts(parseOptions(QIAx '= QIB)), Msgs getMsg(parseOptions(QIAx '= QIB))) .
+  eq parseOptions(QIAx '= QIB, Opts, Msgs) 
+    = (getOpts(parseOptions(QIAx '= QIB, Opts)), Msgs getMsg(parseOptions(QIAx '= QIB, Opts))) .
+  eq parseOptions(QIL, Opts, Msgs) = (Opts, Msgs warning("WARNING: Wrong options. ")) [owise] . 
+
+  eq parseOptions('eqs '= 'true, options(B1, B2, B3, B4)) = (options(true, B2, B3, B4), nil) .
+  eq parseOptions('eqs '= 'false, options(B1, B2, B3, B4)) = (options(false, B2, B3, B4), nil) .
+  eq parseOptions('mbs '= 'true, options(B1, B2, B3, B4)) = (options(B1, true, B3, B4), nil) .
+  eq parseOptions('mbs '= 'false, options(B1, B2, B3, B4)) = (options(B1, false, B3, B4), nil) .
+  eq parseOptions('rls '= 'true, options(B1, B2, B3, B4)) = (options(B1, B2, true, B4), nil) .
+  eq parseOptions('rls '= 'false, options(B1, B2, B3, B4)) = (options(B1, B2, false, B4), nil) .
+  eq parseOptions('bool '= 'true, options(B1, B2, B3, B4)) = (options(B1, B2, B3, true), nil) .
+  eq parseOptions('bool '= 'false, options(B1, B2, B3, B4)) = (options(B1, B2, B3, false), nil) .
+  eq parseOptions(QIAx '= QIB, Opts) = (Opts, warning("WARNING: Wrong options discarded. ")) [owise] .
+
+----  ------------------------------------------------------------------------------
+----  ---- a new module expression axCohComplete(<module-name>)
+----  ------------------------------------------------------------------------------
+----
+----  op axCohComplete : ModuleExpression -> ModuleExpression .
+----  op modExp2Qid : ModuleExpression -> Qid .
+----  eq axCohComplete(ME) = modExp2Qid(ME) .
+----  eq modExp2Qid(QI) = QI .
+  
+  ------------------------------------------------------------------------------
+  ---- some auxiliary functions
+  ------------------------------------------------------------------------------
+
+  op setName : Module ModuleExpression -> Module .
+  eq setName(fmod ME is IL sorts SS . SSDS OPDS MAS EqS endfm, ME')
+    = fmod ME' is IL sorts SS . SSDS OPDS MAS EqS endfm .
+  eq setName(fmod ME{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm, ME')
+    = fmod ME'{PDL} is IL sorts SS . SSDS OPDS MAS EqS endfm .
+
+  op setIL : FModule ImportList -> FModule .
+  eq setIL(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, IL')
+    = fmod H is IL' sorts SS . SSDS OPDS MAS EqS endfm .
+
+  op setEqs : FModule EquationSet -> FModule .
+  eq setEqs(fmod H is IL sorts SS . SSDS OPDS MAS EqS endfm, EqS')
+    = fmod H is IL sorts SS . SSDS OPDS MAS EqS' endfm .
+
+  op _in_ : Attr AttrSet -> Bool .
+  eq At in At AtS = true .
+  eq At in AtS = false [owise] .
+
+  op eLeastSort : Module TermList ~> TypeList .
+  eq eLeastSort(M, (T:Term, TL:TermList))
+    = (leastSort(M, T:Term) eLeastSort(M, TL:TermList)) .
+  eq eLeastSort(M, empty) = nil .
+
+  op sameKind : Module TypeList TypeList -> Bool [ditto] .
+  eq sameKind(M, (Tp Tp' TpL), (Tp'' Tp''' TpL'))
+    = sameKind(M, Tp, Tp'')
+      and-then sameKind(M, Tp' TpL, Tp''' TpL') .
+  eq sameKind(M, nil, nil) = true .
+  eq sameKind(M, TpL, TpL') = false [owise] .
+
+  op sameKindAll : Module Type TypeList -> Bool .
+  eq sameKindAll(M, Tp, Tp' TpL) = sameKind(M, Tp, Tp') and-then sameKindAll(M, Tp, TpL) .
+  eq sameKindAll(M, Tp, nil) = true .
+
+  ------------------------------------------------------------------------------
+  ---- coherence completion
+  ------------------------------------------------------------------------------
+
+  op axCohComplete : FModule -> FModule .
+  op axCohComplete : ImportList -> ImportList .
+  op axCohComplete : FModule OpDeclSet EquationSet -> EquationSet .
+  op axCohCompleteAux : FModule OpDeclSet EquationSet -> EquationSet .
+  op axCohComplete : FModule Type AttrSet Equation -> EquationSet .
+
+----  eq axCohComplete(FM)
+----    = setName(
+----        setEqs(
+----          setIL(FM, axCohComplete(getImports(FM))), 
+----          axCohComplete(FM, getOps(FM), getEqs(FM))), 
+----        axCohComplete(getName(FM))) .
+----
+----  eq axCohComplete(protecting ME . IL)
+----    = protecting axCohComplete(ME) . axCohComplete(IL) .
+----  eq axCohComplete(including ME . IL)
+----    = including axCohComplete(ME) . axCohComplete(IL) .
+----  eq axCohComplete(extending ME . IL)
+----    = extending axCohComplete(ME) . axCohComplete(IL) .
+----  eq axCohComplete(generated-by ME . IL)
+----    = generated-by axCohComplete(ME) . axCohComplete(IL) .
+----  eq axCohComplete((nil).ImportList) = nil .
+
+  ceq axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, eq F[TL] = RHS [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc AtS, eq F[TL] = RHS [AtS'] .)
+      axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, eLeastSort(M, TL)) .
+  ceq axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, ceq F[TL] = RHS if Cond [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+      axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, eLeastSort(M, TL)) .
+  eq axCohComplete(M, ODS, EqS) = axCohCompleteAux(M, ODS, EqS) [owise] .
+
+  ceq axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc id(T) AtS] . ODS, eq LHS = RHS [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc id(T) AtS, eq F[LHS] = RHS [AtS'] .)
+      axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc id(T) AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, leastSort(M, LHS)) .
+  ceq axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc id(T) AtS] . ODS, ceq LHS = RHS if Cond [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc id(T) AtS, ceq F[LHS] = RHS if Cond [AtS'] .)
+      axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc id(T) AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, leastSort(M, LHS)) .
+  ceq axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc left-id(T) AtS] . ODS, eq LHS = RHS [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc left-id(T) AtS, eq F[LHS] = RHS [AtS'] .)
+      axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc left-id(T) AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, leastSort(M, LHS)) .
+  ceq axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc left-id(T) AtS] . ODS, ceq LHS = RHS if Cond [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc left-id(T) AtS, ceq F[LHS] = RHS if Cond [AtS'] .)
+      axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc left-id(T) AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, leastSort(M, LHS)) .
+  ceq axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc right-id(T) AtS] . ODS, eq LHS = RHS [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc right-id(T) AtS, eq F[LHS] = RHS [AtS'] .)
+      axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc right-id(T) AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, leastSort(M, LHS)) .
+  ceq axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc right-id(T) AtS] . ODS, ceq LHS = RHS if Cond [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc right-id(T) AtS, ceq F[LHS] = RHS if Cond [AtS'] .)
+      axCohCompleteAux(M, op F : Tp Tp' -> Tp'' [assoc right-id(T) AtS] . ODS, EqS)
+    if sameKindAll(M, Tp, leastSort(M, LHS)) .
+  eq axCohCompleteAux(M, ODS, EqS) = EqS [owise] .
+
+  ceq axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, eq F[TL] = RHS [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc AtS, eq F[TL] = RHS [AtS'] .)
+      axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, EqS)
+    if sameKind(M, Tp, Tp')
+    /\ sameKind(M, Tp', Tp'')
+    /\ sameKindAll(M, Tp, eLeastSort(M, TL)) .
+  ceq axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, ceq F[TL] = RHS if Cond [AtS'] . EqS)
+    = axCohComplete(M, Tp, assoc AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+      axCohComplete(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, EqS)
+    if sameKind(M, Tp, Tp')
+    /\ sameKind(M, Tp', Tp'')
+    /\ sameKindAll(M, Tp, eLeastSort(M, TL)) .
+  eq axCohComplete(M, ODS, eq LHS = RHS [AtS] . EqS)
+    = eq LHS = RHS [AtS] . axCohComplete(M, ODS, EqS)
+    [owise] .
+  eq axCohComplete(M, ODS, ceq LHS = RHS if Cond [AtS] . EqS)
+    = ceq LHS = RHS if Cond [AtS] . axCohComplete(M, ODS, EqS)
+    [owise] .
+  eq axCohComplete(M, ODS, (none).EquationSet) = none .
+
+  ---- Given f(t1,...,tn) -> r if C
+  ---- if f AC add f(t1,...,tn,x:[s]) -> f(r,x:[s]) if C
+  eq axCohComplete(M, Tp, assoc comm AtS, eq F[TL] = RHS [AtS'] .)
+    = (eq F[TL] = RHS [AtS'] .)
+      (eq F[TL, qid("X@@@:" + string(getKind(M, Tp)))] = getTerm(metaNormalize(M, F[RHS, qid("X@@@:" + string(getKind(M, Tp)))])) [AtS'] .)
+    [owise] .
+  eq axCohComplete(M, Tp, assoc comm AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+    = (ceq F[TL] = RHS if Cond [AtS'] .)
+      (ceq F[TL, qid("X@@@:" + string(getKind(M, Tp)))] = getTerm(metaNormalize(M, F[RHS, qid("X@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .)
+    [owise] .
+  ---- if f ACU replace by f(t1,...,tn,x:[s]) -> f(r,x:[s]) if C
+  eq axCohComplete(M, Tp, assoc comm id(T) AtS, eq F[TL] = RHS [AtS'] .)
+    = (eq F[TL, qid("X@@@:" + string(getKind(M, Tp)))] = getTerm(metaNormalize(M, F[RHS, qid("X@@@:" + string(getKind(M, Tp)))])) [AtS'] .) .
+  eq axCohComplete(M, Tp, assoc comm id(T) AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+    = (ceq F[TL, qid("X@@@:" + string(getKind(M, Tp)))] = getTerm(metaNormalize(M, F[RHS, qid("X@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .) .
+  ---- if f AU replace by f(x:[s],t1,...,tn,y:[s]) -> f(x:[s],r,y:[s]) if C
+  ceq axCohComplete(M, Tp, assoc id(T) AtS, eq F[TL] = RHS [AtS'] .)
+    = (eq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) [AtS'] .)
+    if not comm in AtS .
+  ceq axCohComplete(M, Tp, assoc id(T) AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+    = (ceq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .)
+    if not comm in AtS .
+  ---- if f ALU replace by f(x:[s],t1,...,tn,y:[s]) -> f(x:[s],r,y:[s]) if C
+  ----             and add f(x:[s],t1,...,tn) -> f(x:[s],r) if C
+  eq axCohComplete(M, Tp, assoc left-id(T) AtS, eq F[TL] = RHS [AtS'] .)
+    = (eq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) [AtS'] .)
+      (eq F[qid("X@@@:" + string(getKind(M, Tp))), TL]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS])) [AtS'] .)  .
+  eq axCohComplete(M, Tp, assoc left-id(T) AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+    = (ceq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .)
+      (ceq F[qid("X@@@:" + string(getKind(M, Tp))), TL]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS])) if Cond [AtS'] .)  .
+  ---- if f ARU replace by f(x:[s],t1,...,tn,y:[s]) -> f(x:[s],r,y:[s]) if C
+  ----             and add f(t1,...,tn,y:[s]) -> f(r,y:[s]) if C
+  eq axCohComplete(M, Tp, assoc right-id(T) AtS, eq F[TL] = RHS [AtS'] .)
+    = (eq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) [AtS'] .)
+      (eq F[TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) [AtS'] .) .
+  eq axCohComplete(M, Tp, assoc right-id(T) AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+    = (ceq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .)
+      (ceq F[TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .) .
+  ---- if f A add f(x:[s],t1,...,tn,y:[s]) -> f(x:[s],r,y:[s]) if C
+  ----            f(x:[s],t1,...,tn) -> f(x:[s],r) if C
+  ----            f(t1,...,tn,y:[s]) -> f(r,y:[s]) if C
+  ceq axCohComplete(M, Tp, assoc AtS, eq F[TL] = RHS [AtS'] .)
+    = (eq F[TL] = RHS [AtS'] .)
+      (eq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) [AtS'] .)
+      (eq F[qid("X@@@:" + string(getKind(M, Tp))), TL]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS])) [AtS'] .)
+      (eq F[TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) [AtS'] .)
+    if not comm in AtS
+    [owise] .
+  ceq axCohComplete(M, Tp, assoc AtS, ceq F[TL] = RHS if Cond [AtS'] .)
+    = (ceq F[TL] = RHS if Cond [AtS'] .)
+      (ceq F[qid("X@@@:" + string(getKind(M, Tp))), TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .)
+      (ceq F[qid("X@@@:" + string(getKind(M, Tp))), TL]
+         = getTerm(metaNormalize(M, F[qid("X@@@:" + string(getKind(M, Tp))), RHS])) if Cond [AtS'] .)
+      (ceq F[TL, qid("Y@@@:" + string(getKind(M, Tp)))]
+         = getTerm(metaNormalize(M, F[RHS, qid("Y@@@:" + string(getKind(M, Tp)))])) if Cond [AtS'] .)
+    if not comm in AtS
+    [owise] .
+endfm
+
+---- red t(upModule('BOOL, true), nil) .
+---- red t(upModule('BOOL, true), 'mbs '= 'false '`, 'eqs) .
+---- red t(upModule('BOOL, true), 'rls '`, 'eqs) .
+---- red t(upModule('BOOL, true), 'foo '= 'false '`, 'bar) .
+---- red t(upModule('BOOL, false), nil) .
+---- red t(upModule('CONFIGURATION, true), nil) .
+eof
+set trace off .
+set trace select on .
+trace select t .
+make CBOOL is AX-COHERENCE-COMPLETION[BOOL] endm
+show all CBOOL . 
+make CBOOL2 is AX-COHERENCE-COMPLETION[BOOL](mbs = false, eqs) endm
+show all CBOOL2 . 
+make CBOOL3 is AX-COHERENCE-COMPLETION[BOOL](rls, eqs) endm
+show all CBOOL3 . 
+fmod CBOOL is protecting AX-COHERENCE-COMPLETION[BOOL] . endfm
+fmod ACC is protecting AX-COHERENCE-COMPLETION[AX-COHERENCE-COMPLETION](bool = true) . endfm

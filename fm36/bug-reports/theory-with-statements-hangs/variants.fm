@@ -1,0 +1,37 @@
+---- Variants (load them one by one, with a time limit; see README.md).
+
+---- hangs: assoc operator and an equation (the case found with MTA)
+fth T1 is
+  sort S .
+  op __ : S S -> S [assoc] .
+  var L : S .
+  eq L L = L .
+endfth
+
+---- introduced: the same without the equation
+fth T2 is
+  sort S .
+  op __ : S S -> S [assoc] .
+endfth
+
+---- introduced: the same as T1 as a functional module
+fmod T5 is
+  sort S .
+  op __ : S S -> S [assoc] .
+  var L : S .
+  eq L L = L .
+endfm
+
+---- introduced: a membership instead of an equation
+fth T9 is
+  sort S .
+  ops a b : -> S .
+  mb a : S .
+endfth
+
+---- hangs: a rule in a system theory
+th T10 is
+  sort S .
+  ops a b : -> S .
+  rl a => b .
+endth

@@ -1,0 +1,171 @@
+sload file
+---- sload ../fm3/full-maude351
+sload fm-alt
+
+mod LOAD0 is
+  pr MODULE-TRANSFORMER .
+  pr MOVE-DOWN-2 .
+  var QL : QidList .
+
+  op loadModule : ModuleList QidList -> TransformResult .
+  eq loadModule(nil, nil) 
+    = { (fmod 'VENDING-MACHINE-SIGNATURE is
+           nil
+           sorts 'Coin ; 'Item ; 'Marking .
+           subsort 'Coin < 'Marking .
+           subsort 'Item < 'Marking .
+           op '$ : nil -> 'Coin [none] .
+           op '__ : 'Marking 'Marking -> 'Marking [assoc comm id('null.Marking)] .
+           op 'a : nil -> 'Item [none] .
+           op 'c : nil -> 'Item [none] .
+           op 'q : nil -> 'Coin [none] .
+           op 'null : nil -> 'Marking [none] .
+           none
+           none
+         endfm), 
+        nil 
+      }  .
+endm
+
+red loadModule(nil, nil)  .
+
+make LOADVM0 is LOAD0() endm
+show all LOADVM0 .
+
+-------------------------------------------------------------------------------
+
+mod LOAD1 is
+  pr MODULE-TRANSFORMER .
+  pr MOVE-DOWN-2 .
+  var QL : QidList .
+
+  op loadModule : ModuleList QidList -> TransformResult .
+  eq loadModule(nil, QL) 
+    = { downModule(getTerm(metaParse(upModule('META-MODULE, false), QL, 'Module))), 
+        nil 
+      }  .
+endm
+
+red loadModule(nil, 'fmod ''VENDING-MACHINE-SIGNATURE 'is 'nil 'sorts ''Coin '; ''Item '; ''Marking '. 'subsort ''Coin '< ''Marking '. 'subsort ''Item '< ''Marking '. 'op ''__ ': ''Marking ''Marking '-> ''Marking '`[ 'assoc 'comm 'id '`( ''null.Marking '`) '`] '. 'op ''a ': 'nil '-> ''Item '`[ 'none '`] '. 'op ''null ': 'nil '-> ''Marking '`[ 'none '`] '. 'op ''$ ': 'nil '-> ''Coin '`[ 'none '`] '. 'op ''q ': 'nil '-> ''Coin '`[ 'none '`] '. 'op ''c ': 'nil '-> ''Item '`[ 'none '`] '. 'none 'none 'endfm) .
+
+make LOADVM1 is LOAD1(fmod 'VENDING-MACHINE-SIGNATURE is
+                        nil
+                        sorts 'Coin ; 'Item ; 'Marking .
+                        subsort 'Coin < 'Marking .
+                        subsort 'Item < 'Marking .
+                        op 'null : nil -> 'Marking [none] .
+                        op 'q : nil -> 'Coin [none] .
+                        op 'c : nil -> 'Item [none] .
+                        op 'a : nil -> 'Item [none] .
+                        op '__ : 'Marking 'Marking -> 'Marking [assoc comm id('null.Marking)] .
+                        op '$ : nil -> 'Coin [none] .
+                        none
+                        none
+                      endfm) endm
+show all LOADVM1 .
+
+-------------------------------------------------------------------------------
+
+mod LOAD2 is
+  pr MODULE-TRANSFORMER .
+  pr MOVE-DOWN-2 .
+  pr UNIT-PROCESSING .
+  pr LEXICAL .
+
+  var QL : QidList .
+
+  op loadModule : ModuleList QidList -> TransformResult .
+  eq loadModule(nil, QL) 
+    = { procModule(getTerm(metaParse(GRAMMAR, QL, '@Input@)), emptyDatabase), 
+        nil 
+      }  .
+endm
+
+set trace off .
+set trace select off .
+trace select procModule procModule2 procModule3 procModule4 evalPreModule evalPreModule1 normalize defImports .
+
+red procModule(getTerm(metaParse(GRAMMAR, tokenize("fmod FOO is sort Foo . op foo : -> Foo . endfm"), '@Input@)), emptyDatabase) .
+
+red procModule(getTerm(metaParse(GRAMMAR, 'fmod ''VENDING-MACHINE-SIGNATURE 'is 'sorts ''Coin ''Item ''Marking '. 'subsort ''Coin '< ''Marking '. 'subsort ''Item '< ''Marking '. 'op ''__ ': ''Marking ''Marking '-> ''Marking '`[ 'assoc 'comm 'id: ''null '`] '. 'op ''a ': '-> ''Item '. 'op ''null ': '-> ''Marking '. 'op ''$ ': '-> ''Coin '. 'op ''q ': '-> ''Coin '. 'op ''c ': '-> ''Item '. 'endfm, '@Input@)), emptyDatabase) .
+
+red getTermModule('VENDING-MACHINE-SIGNATURE, procModule(getTerm(metaParse(GRAMMAR, 'fmod ''VENDING-MACHINE-SIGNATURE 'is 'sorts ''Coin ''Item ''Marking '. 'subsort ''Coin '< ''Marking '. 'subsort ''Item '< ''Marking '. 'op ''__ ': ''Marking ''Marking '-> ''Marking '`[ 'assoc 'comm 'id: ''null '`] '. 'op ''a ': '-> ''Item '. 'op ''null ': '-> ''Marking '. 'op ''$ ': '-> ''Coin '. 'op ''q ': '-> ''Coin '. 'op ''c ': '-> ''Item '. 'endfm, '@Input@)), emptyDatabase)) .
+
+red loadModule(nil, 'fmod ''VENDING-MACHINE-SIGNATURE 'is 'nil 'sorts ''Coin '; ''Item '; ''Marking '. 'subsort ''Coin '< ''Marking '. 'subsort ''Item '< ''Marking '. 'op ''__ ': ''Marking ''Marking '-> ''Marking '`[ 'assoc 'comm 'id '`( ''null.Marking '`) '`] '. 'op ''a ': 'nil '-> ''Item '`[ 'none '`] '. 'op ''null ': 'nil '-> ''Marking '`[ 'none '`] '. 'op ''$ ': 'nil '-> ''Coin '`[ 'none '`] '. 'op ''q ': 'nil '-> ''Coin '`[ 'none '`] '. 'op ''c ': 'nil '-> ''Item '`[ 'none '`] '. 'none 'none 'endfm) .
+
+make LOADVM2 is LOAD2(fmod 'VENDING-MACHINE-SIGNATURE is
+                        nil
+                        sorts 'Coin ; 'Item ; 'Marking .
+                        subsort 'Coin < 'Marking .
+                        subsort 'Item < 'Marking .
+                        op 'null : nil -> 'Marking [none] .
+                        op 'q : nil -> 'Coin [none] .
+                        op 'c : nil -> 'Item [none] .
+                        op 'a : nil -> 'Item [none] .
+                        op '__ : 'Marking 'Marking -> 'Marking [assoc comm id('null.Marking)] .
+                        op '$ : nil -> 'Coin [none] .
+                        none
+                        none
+                      endfm) endm
+show all LOADVM2 .
+
+-------------------------------------------------------------------------------
+
+fmod MAYBE{X :: TRIV} is
+  sort Maybe{X} .
+  subsort X$Elt < Maybe{X} .
+  op maybe{X} : -> Maybe{X} [ctor] .
+endfm
+
+load metaInterpreter 
+
+omod LOAD-FILE is 
+  inc FILE . 
+  pr MAYBE{Oid} * (op maybe{Oid} to null) . 
+  pr LEXICAL .
+  pr MOVE-DOWN-2 .
+  inc META-INTERPRETER .
+
+  class VM | file : Maybe{Oid}, interpreter : Maybe{Oid}, buffer : String . 
+  op me : -> Oid . 
+  
+  op run : -> Configuration . 
+
+  vars Text Str : String . 
+  vars FH MI : Oid . 
+  var  T : Term .
+  
+  eq run
+    = <> 
+      < me : VM | file : null, interpreter : null, buffer : "" > 
+      openFile(fileManager, me, "meta-vending-machine.txt", "r") 
+      createInterpreter(interpreterManager, me, none) . 
+  rl  < me : VM | interpreter : null, file : null > 
+      createdInterpreter(me, interpreterManager, MI) 
+      openedFile(me, fileManager, FH) 
+  =>  < me : VM | file : FH, interpreter : MI > 
+      getLine(FH, me) . 
+  rl  < me : VM | file : FH, buffer : Str, interpreter : MI > 
+      gotLine(me, FH, Text) 
+  =>  if Text == "" 
+      then < me : VM | buffer : "" > 
+           closeFile(FH, me) 
+           insertModule(MI, me, 
+             downModule(getTerm(metaParse(upModule('META-MODULE, false), tokenize(Str), 'Module))))
+      else < me : VM | buffer : Str + Text > 
+           getLine(FH, me)
+      fi . 
+  rl  < me : VM | file : FH > 
+      closedFile(me, FH) 
+  =>  < me : VM | file : FH > .
+  rl  < me : VM | interpreter : MI >
+      insertedModule(me, MI)
+  =>  < me : VM | interpreter : MI > 
+      erewriteTerm(MI, me, 10, 1, 'VENDING-MACHINE, '__['$.Coin, '$.Coin]) .
+  rl  < me : VM | interpreter : MI > 
+      erewroteTerm(me, MI, 10, T, 'Marking)
+  =>  < me : VM | interpreter : MI >   .
+endom
+
+erew run .
+

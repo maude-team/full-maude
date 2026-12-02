@@ -1,0 +1,93 @@
+fmod SUBST is
+  protecting META-LEVEL .
+
+  op subst      : Variable Term Term     -> Term .
+  op substList  : Variable Term TermList -> TermList .
+  op occurs     : Variable Term          -> Bool .
+  op occursList : Variable TermList      -> Bool .
+  op rename     : Variable               -> Variable .
+
+  vars X X'    : Variable .
+  vars T T' E  : Term .
+  var  TL      : TermList .
+  var  Q       : Qid .
+
+  eq  occurs(X, X) = true .
+  ceq occurs(X, Q[TL]) = occursList(X, TL) if TL =/= empty /\ Q =/= 'lambda_:_ .
+  eq  occurs(X, 'lambda_:_[X, T']) = false .
+  ceq occurs(X, 'lambda_:_[X', T']) = occurs(X, T') if X =/= X' .
+  eq  occurs(X, E) = false [owise] .
+ 
+  eq  occursList(X, empty)    = false .
+  ceq occursList(X, (E, TL)) = true if occurs(X, E) .
+  ceq occursList(X, (E, TL)) = occursList(X, TL) if not occurs(X, E) .
+
+  eq rename(X) = qid(string(getName(X)) + "'" + ":" + string(getType(X))) .
+
+  eq  subst(X, T, X) = T .
+  ceq subst(X, T, Q[TL]) = Q[substList(X, T, TL)] if Q =/= 'lambda_:_ /\ TL =/= empty .
+  eq  subst(X, T, 'lambda_:_[X, T'])   =  'lambda_:_[X, T'] .
+  ceq subst(X, T, 'lambda_:_[X', T']) = 'lambda_:_[X', subst(X, T, T')]
+    if X =/= X' /\ not occurs(X', T) .
+  ceq subst(X, T, 'lambda_:_[X', T']) = 
+    'lambda_:_[rename(X'), subst(X, T, subst(X', rename(X'), T'))]
+    if X =/= X' /\ occurs(X', T) .
+  eq subst(X, T, E) = E [owise] .
+
+  eq substList(X, T, empty)   = empty .
+  eq substList(X, T, (E, TL)) = subst(X, T, E), substList(X, T, TL) .
+endfm
+
+fmod ARROW{X :: TRIV, Y :: TRIV} is
+  protecting SUBST .
+
+  sort Arrow{X,Y} .
+
+  op lambda_:_ : X$Elt [Y$Elt] -> [Arrow{X,Y}] . --- the body of lambda can be a partial function
+  op __ : [Arrow{X,Y}] X$Elt -> [Y$Elt] .
+  op ARR-ERR{X,Y} : -> [Y$Elt] [ pconst ]. --- error term, when the lambda evaluation fails for any reasons
+
+  vars x z : X$Elt .
+  var y    : [Y$Elt] .
+
+  eq lambda x : y z = downTerm(subst(upTerm(x), upTerm(z), upTerm(y)), ARR-ERR{X,Y}) .
+endfm
+
+--- "trivial" parametrized view of ARROW
+
+view Arrow{X :: TRIV, Y :: TRIV} from TRIV to ARROW{X,Y} is
+  sort Elt to Arrow{X,Y} .
+endv
+
+fth BASE-STRUCT is
+ sorts Elt Coll .
+ op nil : -> Coll [pconst] .
+endfth
+
+fth ITERABLE is 
+ including BASE-STRUCT . 
+ op get : Coll -> [Elt] . --- undefined on nil
+ op remainder : Coll -> Coll . --- the rest of the collection, excluding the "got" element
+ eq remainder(nil) = nil .  --- not used, just specifies a constraint
+endfth
+
+view Iterable from TRIV to ITERABLE is
+endv
+
+fmod 2ARROW{X :: TRIV, Y :: TRIV, Z :: TRIV} is
+  pr ARROW{X, Arrow{Y,Z}} * (sort Arrow{X, Arrow{Y,Z}} to 2Arrow{X, Y, Z}) .
+endfm
+
+fmod BINFUN{X :: TRIV, Y :: TRIV} is
+  pr 2ARROW{X, Y, Y} * (sort 2Arrow{X, Y, Y} to BinFun{X, Y}) .
+endfm
+
+fmod BFUN-NAT-STR is 
+ pr CONVERSION . 
+ pr BINFUN{Nat, String} .
+endfm
+
+fmod BFUN-ITE{X :: ITERABLE, Y :: TRIV} is
+  protecting BINFUN{Iterable, TRIV}{X, Y} . 
+endfm
+

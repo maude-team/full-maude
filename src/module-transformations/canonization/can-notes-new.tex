@@ -1,0 +1,1089 @@
+\newcommand{\oi}{o_i}
+\newcommand{\mpi}{\mathit{mp}_i}
+\newcommand{\mindlyl}{\mathit{minDly}_l}
+\newcommand{\maxdlyl}{\mathit{maxDly}_l}
+
+\begin{abstract}
+  In Maude, module expressions are evaluated recursively by
+  instantiating each parameter theory $T$ of each parameterized
+  module used in the module expression by a view
+  $V : T \rightarrow M$, where $M$ can be either (i) an unparameterized module,
+  (ii) a parameterized module, or (iii) another theory.  Module
+  expression evaluation is quite complex.  If a module expression
+  uses only views of types (i)--(ii)  no problems arise.  However, in
+  the current Maude implementation module expressions that
+  use views of type (iii) can in some corner cases fail to evaluate
+  properly, generating a warning.  In these notes we study in detail,
+  and prove the correctness of, a proposal by Steven Eker that
+  avoids the use of theories of type (iii) by means of some theory and
+  view transformations.  However, the resulting reduction to 
+  expressions using only views of types (i)--(ii) is achieved at the
+  cost of losing backwards compatibility.  We show how backwards
+  compatibility can be regained by an automatic \emph{semantics preserving}
+  module expression transformation that transforms a module
+  expression using views of types (i)--(iii) into a semantically
+  equivalent one, which we call its \emph{canonical form}, using only
+  views of types (i)--(ii).
+\end{abstract}
+
+
+\section{Introduction}
+
+These notes are a long-overdue answer to a message that Steven Eker
+sent to
+us on October 12, 2019, plus a subsequent message of his from June 19, 2026
+illustrating the same general problems raised in his 2019 message
+in a concrete bug reported by Lorenzo Capra (which included Steven's solution to it).
+
+\vspace{2ex}
+
+\noindent {\bf The Problem}.  The important problem posed by Steven in
+2019 (for which he sketeched a possible approach that, as these notes
+will show, pointed to the right solution) was about the correct
+evaluation of \emph{module expressions} in Maude.  As you know, this
+is a quite complex and subtle issue that was first approached by Paco
+in his Ph.D. thesis and in Full Maude, and that was later addressed and
+implemented in Maude by
+Steven.  The concrete problem with module expressions --- which can involve
+\emph{nested} instantiations of various parameterized modules by views,
+as well as module renamings--- raised by Steven is the following:
+there are three kinds of views in Maude: (i) so-called \emph{initial
+  views}, i.e.,
+views from a theory to
+an unparameterized module with an \emph{initial semantics} (an unparametric
+\texttt{fmod} or \texttt{mod} module); (ii) so called
+\emph{parameterized}
+views from a theory to
+a parameterized module with a \emph{free extension semantics} (a \emph{parametric}
+\texttt{fmod} or \texttt{mod} module); and  (iii) so-called
+\emph{theory views}, i.e.,
+views from a theory to
+\emph{another theory} (a \texttt{fth} or \texttt{th} theory).  The
+current implementation by Steven supports instantiation with \emph{any}
+views with any mix of cases (i)--(iii).  However, the instantiation
+problem is very complex, and Steven's implementation, while working
+most of the time, can sometimes encounter \emph{corner cases} were
+a warning  is given by Maude and the desired module expression becomes
+unusable.
+
+\vspace{2ex}
+
+\noindent {\bf Steven's Proposal in a Nutshell}.  In Spain there is a
+popular saying:
+\begin{quote} \emph{Once the dog is dead, rabies is gone.}
+\end{quote}
+The rabid dog in this case is obviously theory views: if we can get rid of them
+altogether by \emph{reducing} the module expression instantiation
+problem to one involving only initial and paramaterized views
+(for which module expression instantiation/evaluation currently works perfectly
+well), all our troubles will be over.  There is, however, no free lunch:
+Steven's solution, as he himself pointed out  in his message, will work in practice, but
+it comes at the price of adopting a somewhat more involved and less intuitive
+notation; and of course \emph{backwards compatibility} seems out of reach.
+
+\vspace{2ex}
+
+\noindent {\bf Our Free Lunch Proposal}.  Contrary to popular opinion,
+if the heavenly bodies can be propitiously aligned,
+a \emph{free lunch} can sometimes be had.  In our case this
+means that \emph{we can have it both ways}: have our cake and eat
+it too, i.e., allow the user to continue writing modules expressions
+\emph{exactly as before}, that is, using views of types (i)--(iii),
+so that \emph{full backwards compatibility is achieved},
+yet \emph{rabies is gone}: no more corner cases leading to
+undesired warnings and unusable module expressions will arise,
+\emph{unless} such warnings come only from instantiations with theories
+of types (i)--(ii), for which so far they have not been detected
+if the given module expression is \emph{well-formed}, i.e., makes
+sense.
+
+\vspace{2ex}
+
+\noindent {\bf Our Proposed Solution in a Nutshell}.  We can  have it
+both ways in the following manner.  Let $\mathcal{M}$ and
+$\mathcal{V}$ be the current Maude databases: $\mathcal{M}$ of modules
+and theories, and $\mathcal{V}$ of views, which decomposes as a
+disjoint union $\mathcal{V} = \mathcal{V}_{i} \uplus \mathcal{V}_{p}
+\uplus \mathcal{V}_{t}$ of initial, parametric and theory views.
+Then, the \emph{pushout semantics}
+of \emph{module expression evaluation} is a function:
+  \[\llbracket\_ \rrbracket_{\mathcal{M}, \mathcal{V}} :
+    \mathit{ModExp} \rightarrow
+    \mathit{Module}
+\]
+defined by Dur\'{a}n and Meseguer in
+\cite{DBLP:journals/tcs/DuranM03}.
+In Maude this is what module expression evaluation does.
+However, in Maude  all module expressions that can ever appear
+do so as importations of an enclosing module and  are therefore \emph{bound}
+by the \emph{parameter names} of the enclosing module's parameters.
+We call the module expressions that can appear in Maude modules
+\emph{bound} module expressions.  Let us see a simple example
+illustrating this notion:
+\small
+\begin{verbatim}
+fmod SORTING{T :: TOSET} is
+  protecting LIST{TOSET}{T} .
+
+  op sort List{TOSET}{T} -> List{TOSET}{T} .
+  ...
+endfm 
+\end{verbatim}
+\normalsize
+which uses the view: 
+\small
+\begin{verbatim}
+view TOSET from TRIV to TOSET is endv 
+\end{verbatim}
+\normalsize
+from \texttt{TRIV}, the paramer theory of
+\verb@LIST{X :: TRIV}@, to the theory \texttt{TOSET} of totally ordered sets.
+The imported module expression \verb@LIST{TOSET}{T}@ is, as in any other
+such importations, \emph{bound} by the parameter name \texttt{T}
+ranging over the theory \texttt{TOSET}.  Note, however, the subtle point that the
+module subexpression \verb@LIST{TOSET}@ is instead \emph{unbound}.
+The point illustrated by this example is that there is a subset
+\[
+  \mathit{BndModExp} \subset  \mathit{ModExp}
+\]
+ of bound module expressions such that all module expression
+ evaluations in Maude only apply to module expressions in this subset
+ and consist in the
+ application of a restricted function
+ \[\llbracket\_ \rrbracket_{\mathcal{M}, \mathcal{V}} :
+   \mathit{BndModExp} \rightarrow
+    \mathit{Module}
+\]
+which is the only one we will ever need.
+ Given
+a bound module expression $\mathit{mexp}$, Maude evaluates it to
+$\llbracket \mathit{mexp} \rrbracket_{\mathcal{M}, \mathcal{V}}$.
+The fly in the ointment, however, is that the current Maude implementation
+of the resulting module $\llbracket \mathit{mexp}
+\rrbracket_{\mathcal{M}, \mathcal{V}}$ fails in some corner cases.
+Our proposed solution is to define two functions:
+\begin{enumerate}
+\item
+$can_{\mathcal{M}, \mathcal{V}}(\mathcal{V}_{t})$, which results in a pair $(\mathcal{V}_{p'},
+\mathcal{M}')$, where $\mathcal{V}_{p'}$ is a new set of
+\emph{parametric views} ---called the \emph{canonical forms} of the theory
+views  $\mathcal{V}_{t}$---
+which are semantically equivalent to the
+theory views $\mathcal{V}_{t}$, and $\mathcal{M}'$ is a family of
+new \emph{parameterized modules} that are the \emph{targets} of the
+parameterized views in
+$\mathcal{V}_{p'}$, and
+
+\item $can_{\mathcal{M}, \mathcal{V}}(\mathit{mexp})$,
+  called the \emph{canonical form} of  $\mathit{mexp}$,
+which is a new module
+  expression that makes sense in the databases
+  $\mathcal{M} \uplus \mathcal{M}'$ and $\mathcal{V}_{i} \uplus \mathcal{V}_{p}
+  \uplus \mathcal{V}_{p'}$
+\end{enumerate}
+such that the following fundamental 
+semantic equivalence holds:
+\[\llbracket \mathit{mexp} \rrbracket_{\mathcal{M}, \mathcal{V}} \cong
+  \llbracket can_{\mathcal{M}, \mathcal{V}}(\mathit{mexp})
+  \rrbracket_{\mathcal{M}  \uplus \mathcal{M}', \mathcal{V}_{i} \uplus \mathcal{V}_{p} \uplus \mathcal{V}_{p'} }
+\]
+where $\cong$ denotes isomorphism in  the category of \emph{structured
+  theories} defined in \cite{DBLP:journals/tcs/DuranM03}.
+This of course means that the two structured modules
+have \emph{identical} initial and free model semantics, i.e., that
+\[{\bf Mod}(\llbracket \mathit{mexp} \rrbracket_{\mathcal{M}, \mathcal{V}}) =
+{\bf Mod}(  \llbracket can_{\mathcal{M}, \mathcal{V}}(\mathit{mexp})
+  \rrbracket_{\mathcal{M}  \uplus \mathcal{M}', \mathcal{V}_{i} \uplus \mathcal{V}_{p} \uplus \mathcal{V}_{p'} }).
+\]
+
+
+In this way we can have it both ways: we are \emph{backwards compatible},
+because the user ---blissfully ignorant of what is happening behind the
+scenes inside the (new) Maude implementation---
+writes $\mathit{mexp}$ in the standard Maude notation as always,
+freely mixing theory views with initial and parametric views,
+but gets a \emph{correct} evaluation of it as
+$\llbracket can_{\mathcal{M}, \mathcal{V}}(\mathit{mexp})
+  \rrbracket_{\mathcal{M} \uplus \mathcal{M}', \mathcal{V}_{i}
+    \uplus \mathcal{V}_{p} \uplus \mathcal{V}_{p'} }$, without ever
+  getting any warnings or evaluation failures, because the
+  view dabase $\mathcal{V}_{i}
+  \uplus \mathcal{V}_{p} \uplus \mathcal{V}_{p'}$ does
+  not contain any theory views, so that \emph{rabies is gone}!
+
+  \vspace{2ex}
+
+  What remains to be done is:
+ (i) defining  the function
+  $can_{\mathcal{M}, \mathcal{V}}(\mathcal{V}_{t})$, which we do in
+  Section \ref{can-V},
+and (ii)
+  defining the function $can_{\mathcal{M}, \mathcal{V}}(\mathit{mexp})$,
+  which we do in Section \ref{can-M}.  We finish this document with some
+  proposals about \emph{syntactic sugar} in Section \ref{SSugar}.  The
+  complete definition in Maude of $can_{\mathcal{M},
+    \mathcal{V}}(\mathit{mexp})$ as a metalevel function can
+  be found in Appendix \ref{app:mtm}.
+
+
+  \section{The Canonical Form of Theory Views} \label{can-V}
+
+  Defining the function  $can_{\mathcal{M},
+    \mathcal{V}}(\mathcal{V}_{t})$
+  boils down to defining $can_{\mathcal{M},
+    \mathcal{V}}(V:T \rightarrow T')$
+  for each theory view $V:T \rightarrow T'$.  This is quite
+  straightforward:
+  \[can_{\mathcal{M},
+    \mathcal{V}}(V:T \rightarrow T') = \mathit{can}(V): T \rightarrow \emptyset[T'].
+\]
+The righthand side of this equation blurs on purpose the fact that
+the meaning of $\mathit{can}(V) : T \rightarrow \emptyset[T']$  requires
+knowledge of the databases $\mathcal{M}$ and $\mathcal{V}$ where
+$T,T'$ and $V$ were defined.  So as not to
+carry this monkey on our backs,  from now on we shall
+leave  $\mathcal{M}$ and $\mathcal{V}$
+implicit.  Of course, the above definition will only make sense after we
+explain the meanings of $\emptyset[T']$ and $\mathit{can}(V)$, which we
+proceed to do in what follows.
+
+\subsection{The $T  \mapsto \emptyset[T]$ Transformation}
+
+A Maude theory $T$ is in general a \emph{structured theory with
+  initiality constraints}.  For
+example, the theory \texttt{TOSET} imports the functional module
+\texttt{BOOL} in \emph{protecting mode}.  We shall use the
+notation $T=(\Sigma,\Gamma)$ to keep that fact as implicit as
+possible, by leaving implicit that $\Sigma$ itself is structured,
+and that $\Gamma$ may contain not only equations and membership axioms,
+but also \emph{initiality constraints} such as the protecting
+declaration for \texttt{BOOL}.  Also, since we shall need to
+reason about Maude modules and theories as
+\emph{structured} modules and theories with initiality and freeness
+constraints, we will use
+the fact that:
+\begin{enumerate}
+\item  the  meaning of an \emph{initiality constraint} syntactically introduced in Maude
+by declarations of the form \texttt{fmod} $M$ \texttt{endfm},
+resp. \texttt{mod} $M$ \texttt{endm} with $M$ an unparametric
+equational,
+resp., rewrite theory, is that of a  \emph{freeness constraint}
+$\mathit{free}(\emptyset \hookrightarrow M)$
+associated to the theory inclusion $\emptyset \hookrightarrow M$
+of the empty theory $\emptyset$ into the theory $M$, and
+
+\item the meaning of a
+  \emph{free extension constraints} syntactically introduced in Maude
+by declarations of the form \texttt{fmod} $M\{ X :: T\}$ \texttt{endfm},
+resp. \texttt{mod} $M\{ X :: T\}$ \texttt{endm} with $T$ a parameter
+theory\footnote{For $M\{ X_{1} :: T_{1}, \dots,  X_{n} :: T_{n}\}$,
+  $T$ is replaced by the sum of theories $T_{1} + \dots + T_{n}$.}
+is that of a  \emph{freeness constraint}
+$\mathit{free}(T \hookrightarrow M)$
+associated to the theory inclusion $T \hookrightarrow M$.
+\end{enumerate}
+That is, Maude modules and theories, when given semantics
+as structured theories with freeness constraints as defined in 
+\cite{DBLP:journals/tcs/DuranM03}, are structured theories
+with freeness constraints of the form
+$T=(\Sigma,\Gamma)$, where $\Gamma$ contains not only equations,
+memberships, and possibly rules, but also \emph{freeness constraints}
+(a new kind of axioms in the logic of theories with freeness constraints) of
+either the form $\mathit{free}(\emptyset \hookrightarrow M)$
+with $M$ a submodule of $T$, or
+$\mathit{free}(T' \hookrightarrow M)$
+with $M$ a (parameterized) submodule of $T$ and $T'$ its parameter
+theory.
+
+\vspace{2ex}
+
+\noindent The simplest definition possible of the  $T  \mapsto
+\emptyset[T]$ transformation is in terms of  a mapping
+of structured theories:
+\[ \emptyset[\_]: T = (\Sigma,\Gamma) \mapsto
+\emptyset[(\Sigma,\Gamma)] = (\Sigma,\Gamma \cup \mathit{free}(1_{\Sigma}) ) 
+  \]
+  where $1_{\Sigma}$ is the identity theory inclusion of $T$ into itself.
+  In Maude, using the current support for theory transformation
+  definitions,  $\emptyset[\_]$ would be defined as the
+  transformation that maps the theory $T$
+  to the parameterized functional module:
+  \[ \texttt{fmod} \; \emptyset[T]\{ X :: T\} \; \texttt{is} \; \texttt{endfm}
+    \]
+    if $T$ is an equational theory, or to the parameterized system module:
+  \[ \texttt{mod} \; \emptyset[T]\{ X :: T\} \; \texttt{is} \; \texttt{endm}
+    \]   
+    if $T$ is a rewrite theory.  This module transformation is
+    implemented in Maude at the metalevel in Appendix \ref{app:mtm}.
+
+    \vspace{2ex}
+
+    But what is the \emph{semantics} of $\emptyset[T]$?  That is,
+    what is the class of models ${\bf Mod}(\emptyset[T])$ defined by  $\emptyset[T]$?
+    We just apply to $\emptyset[T]$  the general semantics of a parameterized module
+    $B\{ X :: T\}$ with associated theory inclusion
+    $J: T \hookrightarrow B$, where
+    \[
+      {\bf Mod}(B\{ X :: T\}) = \{F_{J}(M) \mid M \in {\bf Mod}(T)\}
+    \]
+    where $F_{J}:  {\bf Mod}(T) \rightarrow {\bf Mod}(B)$
+    is the left adjoint of the forgetful functor
+    ${\bf Mod}(J):  {\bf Mod}(B) \rightarrow {\bf Mod}(T)$.
+
+    Therefore,
+    \[
+      {\bf Mod}(\emptyset[T]) = \{F_{1_{\Sigma}}(M) \mid M \in {\bf Mod}(T)\}
+    \]
+
+    \begin{lemma} \label{lemma-MT-Sem}
+      ${\bf Mod}(\emptyset[T]) =  {\bf Mod}(T)$
+    \end{lemma}
+
+    \begin{proof} By functoriality we have ${\bf Mod}(1_{\Sigma}) =
+      1_{{\bf Mod}(T)}$.  But then $F_{1_{\Sigma}}=1_{{\bf Mod}(T)}$.
+      In fact, $F_{1_{\Sigma}}$ is $1_{{\bf Mod}(T)}$
+      with unit $\eta_{M}= 1_{M}: M \rightarrow M$
+      for each $M \in {\bf Mod}(T)$.  Therefore we have,
+      \[{\bf Mod}(\emptyset[T]) = \{F_{1_{\Sigma}}(M) \mid M \in {\bf
+        Mod}(T)\}
+      = \{M \mid M \in {\bf
+        Mod}(T)\}= {\bf Mod}(T)
+        \]
+      as desired. $\Box$
+    \end{proof}
+
+    \begin{lemma} \label{iso-MT}
+      For any structured theory $T = (\Sigma,\Gamma)$,
+      $1_{\Sigma}$ is an isomorphism of structured theories
+            $1_{\Sigma}: T \rightarrow \emptyset[T]$.
+          \end{lemma}
+
+          \begin{proof} Obviously, the theory inclusion
+            $1_{\Sigma}: T \rightarrow \emptyset[T]$ is a morphism
+            of structured theories.  What we need to prove
+            is that  $1_{\Sigma}: \emptyset[T] \rightarrow T$
+            is also a morphism of structured theories.  That is,
+            that each $M \in {\bf Mod}(T)$ satisties all the axioms
+           $\Gamma \cup \mathit{free}(1_{\Sigma})$ of
+           $\emptyset[T]$.  By construction, $M \models \Gamma$.
+           We just need to show that $M \models
+           \mathit{free}(1_{\Sigma})$.
+           But this just means that $M = F_{1_{\Sigma}}(M)$, which
+           follows by Lemma \ref{lemma-MT-Sem}. $\Box$
+         \end{proof}
+
+ \subsection{The Parameterized View $\mathit{can}(V)$}
+ \label{sec:canV}
+
+The definition of the parameterized view $\mathit{can}(V): T \rightarrow
+\emptyset[T']$
+associated to the theory view $V: T \rightarrow T'$ is straightforward.
+By definition, $\mathit{can}(V)$ is the composition of $V$ with the
+theory isomorphism  $1_{\Sigma}: T' \rightarrow \emptyset[T']$
+guaranteed by Lemma \ref{iso-MT}, i.e., $\mathit{can}(V)$ is
+the arrow composition:
+\[T \stackrel{V}{\rightarrow} T' \stackrel{1_{\Sigma}}{\rightarrow}\emptyset[T']
+\]
+written  $\mathit{can}(V) = V ; 1_{\Sigma}$.
+
+\vspace{2ex}
+
+Since instantiation of parameterized modules is a pushout
+construction, a key semantic question is:
+\begin{quote}
+\emph{How are $V$ and $\mathit{can}(V)$ related in the pushout
+  semantics of module instantiations?}
+\end{quote}
+Consider, for example,  the parameterized module $\mathit{LIST}\{X ::
+\mathit{TRIV}\}$
+and the inclusion view $\mathit{TOSET} : \mathit{TRIV} \rightarrow
+\mathit{TOSET}$, where $\mathit{TOSET}$ is the theory of totally
+ordered sets.  The above question then boils down to the question:
+\begin{quote}
+  \emph{How are the module instantiations
+    $\mathit{LIST}\{\mathit{TOSET}\}$ and
+     $\mathit{LIST}\{\mathit{can}(\mathit{TOSET})\}$ related?}
+ \end{quote}
+
+ The general answer to such questions is given by the following theorem:
+
+ \begin{theorem}  Given any theory view $V: T \rightarrow T'$
+   and a parameterized module $\mathit{B}\{ X :: T\}$
+   there is an isomorphism
+   \[\mathit{B}\{ V\} \cong  \mathit{B}\{ \mathit{can}(V) \}
+     \]
+   in the category of structured theories
+   with freeness constraints (which immediatley forces the identity of
+   model categories
+   ${\bf Mod}(\mathit{B}\{ V\}) = {\bf Mod}(\mathit{B}\{ \mathit{can}(V)\})$).
+ \end{theorem}
+
+ \begin{proof}
+ The theorem follows easily from the following two facts:
+ \begin{enumerate}
+ \item Since $\mathit{can}(V)$ is the composition morphism
+   \[\mathit{can}(V) = (T \stackrel{V}{\rightarrow}
+     T' \stackrel{1_{\Sigma}}{\rightarrow}\emptyset[T'])
+ \]
+we get two pushout diagrams incrementally
+instantiating $B$:
+
+%\begin{figure}[h]
+\[
+\xymatrix{
+B \ar[r]^{\tilde{v}} & B\{v\} \ar[r]^{\widetilde{1_{\Sigma}}} & B\{v\}\{1_{\Sigma}\} \\
+T \ar@{^{(}->}[u]^{J} \ar[r]_{v} & T' \ar@{^{(}->}[u]^{\tilde{J}} \ar[r]_{1_{\Sigma}} & \emptyset[T'] \ar@{^{(}->}[u]_{\tilde{\tilde{J}}}
+}
+\]
+%\caption{$B\{\textit{can}(v)\} = B\{v\}\{1_\Sigma\}$}
+%\label{fig:diagram1}
+%\end{figure}
+which  forces the equality of structured theories with freeness constraints:
+\[\mathit{B}\{ \mathit{can}(V) \} =
+  \mathit{B}\{ V ; 1_{\Sigma}\} =
+  \mathit{B}\{ V \}\{1_{\Sigma}\}
+   \]
+since this equality  follows from 
+ the ``folklore'' \emph{pasting lemma} for pushouts
+ in any category (see Exercise 21E in \cite{Herrlich&Strecker-3}),
+ stating that the pasting of two contiguous pushouts diagrams
+ is itself a pushout diagram, so that in the figure below we have
+ the identity $D\{f;h\}=D\{f\}\{h\}$.
+
+%\begin{figure}[h]
+\[
+\xymatrix{
+D \ar[r]^{\tilde{f}} & D\{f\} \ar[r]^{\tilde{h}} & D\{f\}\{h\} \\
+C \ar[u]^{g} \ar[r]_{f} & C' \ar[u]^{\tilde{g}} \ar[r]_{h} & C'' \ar[u]^{\tilde{\tilde{g}}}
+}
+\]
+%\caption{By the pasting lemma, $D\{f;g\}=D\{f\}\{g\}$}
+%\label{fig:pasting}
+%\end{figure}%
+
+
+ \item Since in any category the pushout along an isomorphism is always an
+   isomorphism\footnote{This follows easily from the pasting lemma for
+     pushouts plus the fact that the pushout 
+     of an identity map $1_{C}$ along $f: C \rightarrow D$ is the
+      identity map $1_{D}$.}
+ (see the diagram below),
+
+ %\begin{figure}[h]
+%    \vspace{2ex}
+\[
+\xymatrix{
+D \ar[r]^{\simeq}_{\tilde{h}} & D\{h\} \\
+C \ar[u]^{f} \ar[r]^{\simeq}_{h} & C' \ar[u]_{\tilde{f}}
+}
+\]
+%\caption{The pushout along an isomorphism is always an isomorphism}
+%\label{fig:diagram2}
+%\end{figure}
+   it  follows from this fact that we have the isomorphism of structured
+   theories $\widetilde{1_{\Sigma}} :\mathit{B}\{ V\} \rightarrow
+   \mathit{B}\{ \mathit{can}(V)\}$, as desired.  $\Box$
+ \end{enumerate}
+
+
+\end{proof}
+
+\section{The Canonical Form of a Module Expression} \label{can-M}
+
+As we have seen in the previous section, the use of parameterized views can be seen as an alternative notation to theory views. 
+Even if it is an open question whether parameterized views are more general than theory views, they can be seen as alternative notations for modeling parameterization and the instantiation of parameterized modules. 
+Moreover, we cannot forget that theory views have been in Maude for many years, longer than parameterized views, and that there are many specifications using both alternatives. 
+The question to ask then is whether we are willing to pay the price of deprecating it. 
+Or asking it in the positive: would it be possible to systematically transform any expression using theory views into an equivalent one in which no theory views are used. 
+If this is possible, we may have both for the price of one, plus a preprocessing price handling the transformation. 
+This is the question we try to answer in this section. 
+The good news we can advance is that the answer is positive, being the preprocessing price very small. 
+
+\section{The Canonical Form of a Module Expression} \label{can-M}
+
+As we have seen in the previous section, the use of parameterized views can be seen as an alternative notation for theory views. 
+Even if it is an open question whether parameterized views are more general than theory views, they can be seen as alternative notations for modeling parameterization and the instantiation of parameterized modules. 
+Moreover, we cannot forget that theory views have been in Maude for many years, longer than parameterized views, and that there are many specifications using both alternatives. 
+The question to ask then is whether we are willing to pay the price of deprecating it. 
+Or asking it in the positive: would it be possible to systematically transform any expression using theory views into an equivalent one in which no theory views are used. 
+If this is possible, we may have both for the price of one, plus a preprocessing price handling the transformation. 
+This is the question we try to answer in this section. 
+The good news we can advance is that the answer is positive, being the preprocessing price very small. 
+
+Given the databases $M$ (of modules and theories) and $V = V_i \uplus V_p \uplus V_t$ (of initial, parametric, and theory views), the function 
+\[
+\text{can}_{M,V} : ModExp \to ModExp
+\]
+recursively normalizes any module expression $mexp$ into a semantically equivalent module expression free of theory views.
+
+The function is defined inductively over the structure of module expressions as follows:
+
+\begin{enumerate}
+  \item A module or theory identifier $N$ is already canonical:
+  \[
+  \text{can}_{M,V}(N) = N
+  \]
+
+  \item Summation of module expressions distributes canonization over its operands:
+  \[
+  \text{can}_{M,V}(\textit{modexp}_1 + \textit{modexp}_2) = \text{can}_{M,V}(\textit{modexp}_1) + \text{can}_{M,V}(\textit{modexp}_2)
+  \]
+
+  \item A renaming $\rho$ applies directly to the canonized module expression:
+  \[
+  \text{can}_{M,V}(\textit{modexp} * \rho) = \text{can}_{M,V}(\textit{modexp}) * \rho
+  \]
+
+  \item For an instantiation $\textit{modexp}\{v_1, \dots, v_n\}$ where $\textit{modexp}$ is not an instantiation module expression and each $v_i$ is an initial or parametric view (or a parameter of the context module), canonization recurses on the base expression:
+  \[
+  \text{can}_{M,V}(\textit{modexp}\{v_1, \dots, v_n\}) = \text{can}_{M,V}(\textit{modexp})\{v_1, \dots, v_n\}
+  \]
+
+  \item The core transformation occurs when a module expression involves theory views that are subsequently instantiated, such as $mexp\{V_1, \dots, V_k\}\{a_1, \dots, a_k\}$. 
+      For each theory view $V_j : T \to T' \in V_t$, $V_j$ is replaced by its canonical parameterized view $\text{can}(V_j) = MTV(V_j) : T \to MT[T']$. 
+      The second-level actual arguments $a_j$ (which may be views or module parameters) then instantiate the corresponding parameterized view $MTV(V_j)$:
+  
+  \[
+ \begin{aligned}
+  \text{can}_{M,V}&(mexp\{V_1, \dots, V_k\}\{a_1, \dots, a_k\})
+   \\
+ &= \text{can}_{M,V}(mexp)\{MTV(V_1)\{a_1\}, \dots, MTV(V_k)\{a_k\}\}
+  \end{aligned}
+  \]
+      In general, any $V_i$ may be a theory view or not (an initial or parameterized view, or a parameter of the context module). If not a theory view, there there would not be a corresponding $a_i$, which means that in general what we have is 
+ \[
+  \text{can}_{M,V}(mexp\{V_1, \dots, V_k\}\{a_1, \dots, a_l\})
+\]
+  
+      with $l \leq k$, and the transformation will left unchanged those $V_i$ that are not theory views, while transforming those that are.
+ \end{enumerate}
+
+This transformation has been implemented in Maude as the module \texttt{MODULE-EXPRESSION-CANONIZATION} that we explain below, and can be found in Appendix \ref{app:canM}. 
+
+The function $\text{can}_{M,V}(mexp)$ is implemented as the operation:
+{\footnotesize
+\begin{verbatim}
+op can : ModuleExpression HeaderList ParameterDeclList ViewSet -> ModuleExpression .
+\end{verbatim}
+}
+which takes as arguments:
+\begin{itemize}
+  \item The module expression to be transformed.
+  \item The header list representing the module/theory database $M$. 
+      Instead of passing the entire database, we pass only the header list, which is enough to retrieve the parameter declaration list of any module expression in $M$.
+  \item The parameter declaration list of the context module in which \texttt{ME} is being evaluated.
+  \item The view set representing the view database.
+\end{itemize}
+
+Thus, given constants 
+{\footnotesize
+\begin{verbatim}
+  op MDB : -> HeaderList .
+  eq MDB 
+   = 'LIST{'X :: 'TRIV} |
+     'TUPLE{'X :: 'TRIV, 'Y :: 'TRIV} |
+     'NAT .
+  op VDB : -> ViewSet .
+  eq VDB 
+   = view 'Nat from 'TRIV to 'NAT is sort 'Elt to 'Nat . none none endv &
+     view 'Bool from 'TRIV to 'BOOL is sort 'Elt to 'Bool . none none endv &
+     view 'TOTAL-ORDER from 'TRIV to 'TOTAL-ORDER is sort 'Elt to 'Elt . none none endv & 
+     view 'TOTAL-PREORDER from 'TRIV to 'TOTAL-PREORDER is sort 'Elt to 'Elt . none none endv & 
+     view 'TOTAL-PREORDER-ORDER from 'TOTAL-PREORDER to 'TOTAL-ORDER is sort 'Elt to 'Elt . none none endv & 
+     view 'NatAsToset from 'TOTAL-ORDER to 'NAT is sort 'Elt to 'Nat . none none endv &
+     view 'List{'X :: 'TRIV} from 'TRIV to 'LIST{'X} is sort 'Elt to 'List`{'X`} . none none endv .
+\end{verbatim}
+}
+we have the following sample reductions:
+{\footnotesize
+\begin{verbatim}
+Maude> red can('LIST{'Nat}, MDB, nil, VDB) .
+result Expression: 'LIST{'Nat}
+
+Maude> red can('LIST{'TOTAL-ORDER}{
+    'NatAsToset}, MDB, nil, VDB) .
+result Expression: 'LIST{'MTV['empty]('TOTAL-ORDER){'NatAsToset}}
+
+Maude> red can('TUPLE{'TOTAL-ORDER, 'X}{
+    'NatAsToset}, MDB, 'X :: 'TOTAL-ORDER, VDB) .
+result Expression: 'TUPLE{'MTV['empty]('TOTAL-ORDER){'NatAsToset}, 'X}
+
+Maude> red can('TUPLE{'TOTAL-PREORDER,
+    'TOTAL-ORDER}{'TOTAL-PREORDER-ORDER, 'X}{'NatAsToset}, MDB, 'X ::
+    'TOTAL-ORDER, VDB) .
+result Expression: 'TUPLE{'MTV['empty]('TOTAL-PREORDER){'MTV['empty](
+    'TOTAL-PREORDER-ORDER){'NatAsToset}}, 'MTV['empty]('TOTAL-ORDER){'X}}
+\end{verbatim}
+}
+The canonization algorithm uses two helper functions, \texttt{canNI} (canonize non-nested instantiation) and \texttt{canI} (canonize nested instantiation). 
+While \texttt{canNI} handles simple parameter fittings, \texttt{canI} inspects double-instantiated expressions $\textit{ME}\{\textit{PL}\}\{\textit{PL}'\}$ and transforms theory views $X' \in \textit{PL}$ instantiated by actual views $\textit{VE}$ or parameters $X''$ into $\textit{MTV}(X')\{\textit{VE}\}$ or $\textit{MTV}(X')\{X''\}$ respectively.
+
+Given 
+\begin{itemize}
+\item variable declarations
+
+{\footnotesize
+\begin{verbatim}
+  vars MN X X' X'' : Qid .
+  vars ME ME' ME'' ME''' : ModuleExpression .
+  vars MEL : ModuleExpressionList .
+  vars PDL PDL' : ParameterDeclList .
+  vars VS VS' : ViewSet .
+  vars RS : RenamingSet .
+  vars PL PL' PL'' PL''' : ParameterList .
+  vars HL HL' : HeaderList .
+  vars SMS SMS' : SortMappingSet .
+  vars OMS OMS' : OpMappingSet .
+  vars StMS StMS' : StratMappingSet .
+  vars VE : ViewExpression .
+\end{verbatim}
+}
+
+\item an operation \texttt{instantiation} that checks whether a module expression is an instantiation, 
+\item a function \texttt{parameters} that returns the parameter declaration list of a module expression from a list of headers (representing the database), and 
+\item auxiliary operations \texttt{canNI} and \texttt{canI} that handle the canonization of non-nested and nested instantiations respectively
+{\footnotesize
+\begin{verbatim}
+  op canNI : ModuleExpression ParameterDeclList ParameterList ParameterList 
+            HeaderList ParameterDeclList ViewSet 
+            -> ModuleExpression .
+  op canI : ModuleExpression ParameterList ParameterList ParameterList 
+           HeaderList ParameterDeclList ViewSet 
+           -> ModuleExpression .
+\end{verbatim}
+}
+\end{itemize}
+
+we define define the above mentioned \texttt{can} function as follows:
+
+{\footnotesize
+\begin{verbatim}
+  ceq can(ME{PL}, HL, PDL, VS)
+   = canNI(ME, parameters(ME, HL), PL, empty, HL, PDL, VS)
+   if not instantiation(ME) . 
+  eq can(ME{PL}{PL'}, HL, PDL, VS)
+   = canI(ME, PL, empty, PL', HL, PDL, VS) . 
+  eq can(ME + ME', HL, PDL, VS)
+   = can(ME, HL, PDL, VS) + can(ME', HL, PDL, VS) .
+  eq can(ME * (RS), HL, PDL, VS)
+   = can(ME, HL, PDL, VS) * (RS) .
+  eq can(MN, HL, PDL, VS) = MN .
+\end{verbatim}
+}
+The \texttt{canNI} function is defined as follows:
+{\footnotesize
+\begin{verbatim}
+  eq canNI(ME, (X :: ME', PDL), (VE, PL), PL', HL, PDL', VS)
+   = canNI(ME, PDL, PL, (PL', VE), HL, PDL', VS) .
+  eq canNI(ME, PDL, empty, PL, HL, PDL', VS) 
+   = can(ME, HL, PDL', VS) { PL } .
+\end{verbatim}
+}
+
+Finally, the \texttt{canI} function is defined as follows:
+{\footnotesize
+\begin{verbatim}
+  ceq canI(ME, (X', PL), PL', (VE, PL''), HL, PDL, 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   = canI(ME, PL, (PL', 'MTV['empty](X'){VE}), PL'', HL, PDL, 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   if upModule(ME'', false) :: STheory .
+
+  ceq canI(ME, (X', PL), PL', (X'', PL''), HL, (PDL, X'' :: ME'', PDL'), 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   = canI(ME, PL, (PL', 'MTV['empty](X'){X''}), PL'', HL, 
+       (PDL, X'' :: ME'', PDL'), 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   if upModule(ME'', false) :: STheory .
+
+  eq canI(ME, (X', PL), PL', PL'', HL, (PDL, X' :: ME', PDL'), VS) 
+   = canI(ME, PL, (PL', X'), PL'', HL, (PDL, X' :: ME', PDL'), VS) .
+
+  eq canI(ME, empty, PL, empty, HL, PDL, VS) 
+   = can(ME{PL}, HL, PDL, VS) .
+\end{verbatim}
+}
+
+\section{Some Syntactic Sugar Proposals} \label{SSugar}
+
+In this section we introduce several ---increasingly more convenient
+for the user, but, alas, increasingly less convenient for the implementer---
+syntactic sugar conventions for bound model expressions
+and associated parametric sort names in relation to the
+$\mathit{can}$ module expression transformation.  We illustrate the
+ideas with a ``synthetic'' parameterized module that uses
+a theory view \texttt{V} from theory \texttt{T} to theory \texttt{T'}
+as well as a parameterized module \verb@BAR{X :: T}@
+with a sort \verb@Bar{X}@
+and has the form:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{V}{X} .
+  sort Foo{X} .
+  op f : Foo{X} -> Bar{V}{X} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+This module is transformed by the $\mathit{can}$ transformation
+into the module:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{can(V){X}}
+  sort Foo{X}
+  op f: Foo{X} -> Bar{can(V){X}} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+
+\begin{comment}
+\subsection{First Desugaring: Simpler Notation for \texttt{can(V)}}
+
+
+The first proposal is to introduce the following simpler notation
+for \texttt{can(V)} in the resulting module in canonical form:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{V{X}}
+  sort Foo{X}
+  op f: Foo{X} -> Bar{V{X}} .
+  ...
+endfm
+\end{verbatim}
+This module is transformed by the $\mathit{can}$ transformation
+into the module:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{can(V){X}}
+  sort Foo{X}
+  op f: Foo{X} -> Bar{can(V){X}} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+\end{comment}
+
+\subsection{Second Desugaring: Inferred Views for Theory Inclusions}
+
+Suppose that in  the above module \texttt{FOO} the view \texttt{V}
+was \emph{not} explicitly defined, but  \texttt{T} was a
+\emph{subtheory} of \texttt{T'}.  A syntactic way of inferring such a
+subtheory inclusion is to either (i) find a chain of
+\texttt{including} importations that include 
+\texttt{T} in \texttt{T'}, or (ii) check that all the sorts, subsorts,
+axioms and importations of  \texttt{T} are a \emph{subset} of those
+of  \texttt{T'}.  The suggested \emph{name} for
+the inferred theory inclusion view from 
+\texttt{T} to \texttt{T'} is the targer name \texttt{T'}.
+In this way, our original module could be specified as:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{T'}{X} .
+  sort Foo{X} .
+  op f : Foo{X} -> Bar{T'}{X} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+It would then be mapped by $\mathit{can}$ into the module:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{can(T'){X}}
+  sort Foo{X}
+  op f: Foo{X} -> Bar{can(T'){X}} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+which could then be desugared by the first desugaring into the
+simpler notation:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{T'{X}} .
+  sort Foo{X}
+  op f : Foo{X} -> Bar{T{X}} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+
+\subsection{Third Desugaring: Empty Syntax for Inferred Inclusion Views}
+
+An even more user friendly possibility is to free Maude users
+from having to even \emph{name} an iferrable theory inclusion form
+\texttt{T} to \texttt{T'}.  With this convention, the Maude user
+could write (before canonization):
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{X} .
+  sort Foo{X}
+  op f : Foo{X} -> Bar{X} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+so that our previous twice desugared module:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{T'{X}}
+  sort Foo{X}
+  op f: Foo{X} -> Bar{T{X}} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+could be further desugared into the simpler:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{{X}}
+  sort Foo{X}
+  op f: Foo{X} -> Bar{{X}} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+or perhaps (marvel of marvels!) into the even simpler module:
+\small
+\begin{verbatim}
+fmod FOO{Y :: T'} is
+  protecting BAR{X} .
+  sort Foo{X}
+  op f : Foo{X} -> Bar{X} .
+  ...
+endfm
+\end{verbatim}
+\normalsize
+
+Note that the relationship between the desugaring process and
+the $\mathit{can}$ transformation is as follows:
+ if desugaring of \verb@FOO{Y :: T'}@ has taken place \emph{before} applying
+$\mathit{can}$, then it must first be \emph{desugared} before
+applying $\mathit{can}$; instead, if desugaring takes place
+\emph{after} applying $\mathit{can}$, then no desugaring is needed.
+
+\appendix
+
+\section{The MT module transformation (\texttt{MTM})}
+\label{app:mtm}
+
+The \texttt{MTM} module transformer takes a theory $T$ as argument and produces an empty parameterized module with $T$ as parameter. 
+We considered two options to implement it:
+\begin{itemize}
+\item Since we only need the name of the theory to create the parameterized module, such a name could be given as a parameter of the transformer. 
+      With this alternative we would get the module for theory \texttt{TOTAL-ORDER} with the expression \texttt{MTM(TOTAL-ORDER)}. 
+      Note that this would generate a parameterized module, which could be instantiated with a view \texttt{NatAsTotalOrder} from \texttt{TOTAL-ORDER} to, e.g., \texttt{NAT}, sending sort \texttt{Elt} to \texttt{Nat} and operator \texttt{>} to \texttt{>}.
+      E.g., \texttt{MTM(TOTAL-ORDER)\{NatAsTotalOrder\}}.
+      However, if we want to check that such name actually corresponds to a theory, and create a functional or system module depending on whether it corresponds to a functional or system theory, we would have to use \texttt{upModule}, which do not seem to be a good option since it breaks dependency tracking. 
+\item This leads us to the second alternative, in which the transformer takes a theory as parameter, even though it just uses its name, but its already available to make any required checks. 
+      With this alternative, the expression \texttt{MTM[TOTAL-ORDER]} would produce the empty module parameterized by the theory \texttt{TOTAL-ORDER}. 
+      And similarly, it could be instantiated, e.g., as \texttt{MTM[TOTAL-ORDER]\{NatAsTotalOrder\}}.
+\end{itemize}
+
+The following module provides a simple implementation of the second option. 
+
+{
+\footnotesize
+\begin{verbatim}
+fmod MTM is
+  pr MODULE-TRANSFORMER .
+  pr META-MODULE .
+
+  vars MN : Qid .
+  vars ML : ModuleList .
+  vars QL : QidList .
+  vars M : Module .
+
+  op mt : ModuleList QidList -> TransformResult .
+  eq mt(M, nil)
+   = if M :: FTheory 
+     then {fmod 'dummy{'X :: getName(M)} is 
+             nil sorts none . none none none none endfm, 
+           nil} 
+     else if M :: STheory 
+          then {mod 'dummy{'X :: getName(M)} is 
+                  nil sorts none . none none none none none endm, 
+                nil} 
+          else {nil, warning("Nonvalid parameter.")} 
+          fi
+     fi .
+  eq mt(nil, MN)
+   = {fmod 'dummy{'X :: MN} is nil sorts none . none none none none endfm, 
+      nil} .
+  eq mt(ML, QL) = {nil, warning("Invalid arguments")} [owise] .
+endfm
+\end{verbatim}
+}
+
+With this module, the \texttt{MTM} module expression is made available, and therefore we can write things like
+\begin{alltt}
+ > make MTTOSET{X :: TOTAL-ORDER} is MTM[TOTAL-ORDER]{X} endm
+\end{alltt}
+
+\section{The MT view transformation (\texttt{MTV})}
+\label{app:mtv}
+
+The second key ingredient for the transformation of theory views into parameterized views is a view transformer that takes a view $V$ from a theory $T$ to a theory $T'$ and generates a view \texttt{MTV(\(V\))} from $T$ into \texttt{MTM(\(T'\))} (denoted $\textit{can}(V)$ in Section \ref{sec:canV}).
+
+We haven't been able to provide such a view transformation. 
+We have faced the following issues:
+\begin{itemize}
+\item In this case the only option is to pass the name of the view as a parameter, having view expression like \texttt{MTV(TOTAL-ORDER)}, with \texttt{TOTAL-ORDER} a view between theories \texttt{TRIV} and \texttt{TOTAL-ORDER}.
+\item The function \texttt{upView} returns the metarepresentation of a view, but doesn't include the default sort and operator mappings, which are needed to generate the new view. E.g., an inclusion view from \texttt{TRIV} to \texttt{TOTAL-ORDER} has a default sort mapping from \texttt{Elt} to \texttt{Elt}, and the transformer should generate a new sort mapping from \texttt{Elt} to \texttt{X\$Elt}. 
+\item The transformer should qualify all sort occurrences of sorts coming from the \emph{theory part} of the source theory, cinluding its subtheories, but not those coming from submodules like \texttt{BOOL} or \texttt{NAT} if included.
+\item The transfomer should qualify sorts not only in the sort mappings, but also in the operator mappings and strategy mappings.
+\end{itemize}
+
+{
+\footnotesize
+\begin{verbatim}
+fmod MTV is
+  pr VIEW-GENERATOR .
+
+  vars Q F F' : Qid .
+  vars QL : QidList .
+  vars ML : ModuleList .
+  vars MEL : ModuleExpressionList .
+  vars S S' : Sort .
+  vars SMS : SortMappingSet .
+  vars OMS : OpMappingSet .
+  vars StMS : StratMappingSet .
+
+  op mkView : ModuleList QidList ModuleExpressionList -> ViewResult .
+  ceq mkView(nil, Q, MEL)
+    = {view qid("V" + string(getName(upView(Q)))) { 'X :: getTo(upView(Q)) }
+         from getFrom(upView(Q))
+         to 'MTM(getTo(upView(Q))){'X}
+         is qualify(getSortMappings(upView(Q)), 'X) 
+            ---- We should qualify only sorts coming from the "theory part"
+            qualify(getOpMappings(upView(Q)), 'X)
+            qualify(getStratMappings(upView(Q)), 'X)
+       endv,
+       nil}
+    if upView(Q) : View .
+  eq mkView(ML, QL, MEL)
+   = {nil, warning("Nonvalid arguments")} .
+
+  ---- An additional SortSet arg would specify which sorts to rename
+  op qualify : SortMappingSet Qid -> SortMappingSet .
+  eq qualify(sort S to S' . SMS, Q)
+   = sort S to qid(string(Q) + "$" + string(S')) . 
+     qualify(SMS, Q) .
+  eq qualify((none).SortMappingSet, Q) = (none).SortMappingSet .
+
+  op qualify : OpMappingSet Qid -> OpMappingSet .
+  eq qualify(op F to F' . OMS, Q)
+    = op F to F' . qualify(OMS, Q) .
+---- TODO:  eq qualify(op F : TyL -> Ty to F' . OMS, Q)
+---- TODO:    = ...
+---- TODO:  eq qualify(op T to term T' . OMS, Q)
+---- TODO:    = ... 
+  eq qualify((none).OpMappingSet, Q) = (none).OpMappingSet .
+
+  op qualify : StratMappingSet Qid -> StratMappingSet .
+  eq qualify(strat F to F' . StMS, Q)
+    = strat F to F' . qualify(StMS, Q) .
+---- TODO:  eq qualify(strat F : TyL @ Ty to F' . StMS, Q)
+---- TODO:    = ...
+---- TODO:  eq qualify(strat CS to expr St . StMS, Q)
+---- TODO:    = ... 
+  eq qualify((none).StratMappingSet, Q) = (none).StratMappingSet .
+endfm 
+\end{verbatim}
+}
+
+\section{The Canonical Form of a Module Expression (\texttt{MODULE-EXPRESSION-CANONIZATION})}
+\label{app:canM}
+
+\begin{verbatim}
+fmod MODULE-EXPRESSION-CANONIZATION is
+  pr MODULE-TRANSFORMER .
+  pr VIEW-GENERATOR .
+ 
+  sort ViewSet .
+  subsort View < ViewSet .
+  op mtVS : -> ViewSet .
+  op _&_ : ViewSet ViewSet -> ViewSet [assoc comm id: mtVS] .
+
+  sort HeaderList .
+  subsort Header < HeaderList .
+  op nilHL : -> HeaderList .
+  op _|_ : HeaderList HeaderList -> HeaderList [assoc id: nilHL prec 42] .
+
+  vars MN X X' X'' : Qid .
+  vars ME ME' ME'' ME''' : ModuleExpression .
+  vars MEL : ModuleExpressionList .
+  vars PDL PDL' : ParameterDeclList .
+  vars VS VS' : ViewSet .
+  vars RS : RenamingSet .
+  vars PL PL' PL'' PL''' : ParameterList .
+  vars HL HL' : HeaderList .
+  vars SMS SMS' : SortMappingSet .
+  vars OMS OMS' : OpMappingSet .
+  vars StMS StMS' : StratMappingSet .
+  vars VE : ViewExpression .
+
+  ---- Checks whether the module expression is an instantiation
+  op instantiation : ModuleExpression -> Bool .
+  eq instantiation(ME{PL}) = true .
+  eq instantiation(ME) = false [owise] .
+
+  ---- Returns the parameter declaration list of ME from the database HL
+  op parameters : ModuleExpression HeaderList -> [ParameterDeclList] .
+  eq parameters(ME, (HL | ME{PDL} | HL')) = PDL .
+
+  op can : ModuleExpression HeaderList ParameterDeclList ViewSet 
+           -> ModuleExpression .
+  op canNI : ModuleExpression ParameterDeclList ParameterList ParameterList 
+            HeaderList ParameterDeclList ViewSet 
+            -> ModuleExpression .
+  op canI : ModuleExpression ParameterList ParameterList ParameterList 
+           HeaderList ParameterDeclList ViewSet 
+           -> ModuleExpression .
+
+  ceq can(ME{PL}, HL, PDL, VS)
+   = canNI(ME, parameters(ME, HL), PL, empty, HL, PDL, VS)
+   if not instantiation(ME) . 
+  eq can(ME{PL}{PL'}, HL, PDL, VS)
+   = canI(ME, PL, empty, PL', HL, PDL, VS) . 
+  eq can(ME + ME', HL, PDL, VS)
+   = can(ME, HL, PDL, VS) + can(ME', HL, PDL, VS) .
+  eq can(ME * (RS), HL, PDL, VS)
+   = can(ME, HL, PDL, VS) * (RS) .
+  eq can(MN, HL, PDL, VS) = MN .
+
+  eq canNI(ME, (X :: ME', PDL), (VE, PL), PL', HL, PDL', VS)
+   = canNI(ME, PDL, PL, (PL', VE), HL, PDL', VS) .
+  eq canNI(ME, PDL, empty, PL, HL, PDL', VS) 
+   = can(ME, HL, PDL', VS) { PL } .
+
+  ceq canI(ME, (X', PL), PL', (VE, PL''), HL, PDL, 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   = canI(ME, PL, (PL', 'MTV['empty](X'){VE}), PL'', HL, PDL, 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   if upModule(ME'', false) :: STheory .
+
+  ceq canI(ME, (X', PL), PL', (X'', PL''), HL, (PDL, X'' :: ME'', PDL'), 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   = canI(ME, PL, (PL', 'MTV['empty](X'){X''}), PL'', HL, 
+       (PDL, X'' :: ME'', PDL'), 
+       (view X' from ME' to ME'' is SMS OMS StMS endv & VS)) 
+   if upModule(ME'', false) :: STheory .
+
+  eq canI(ME, (X', PL), PL', PL'', HL, (PDL, X' :: ME', PDL'), VS) 
+   = canI(ME, PL, (PL', X'), PL'', HL, (PDL, X' :: ME', PDL'), VS) .
+
+  eq canI(ME, empty, PL, empty, HL, PDL, VS) 
+   = can(ME{PL}, HL, PDL, VS) .
+endfm
+\end{verbatim}

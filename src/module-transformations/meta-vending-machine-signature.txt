@@ -1,0 +1,15 @@
+fmod ’VENDING-MACHINE-SIGNATURE is 
+ nil 
+ sorts ’Coin ; ’Item ; ’Marking . 
+ subsort ’Coin < ’Marking . 
+ subsort ’Item < ’Marking . 
+ op ’__ : ’Marking ’Marking -> ’Marking 
+      [assoc comm id(’null.Marking)] . 
+ op ’a : nil -> ’Item [format(’b! ’o)] . 
+ op ’null : nil -> ’Marking [none] . 
+ op ’$ : nil -> ’Coin [format(’r! ’o)] . 
+ op ’q : nil -> ’Coin [format(’r! ’o)] . 
+ op ’c : nil -> ’Item [format(’b! ’o)] . 
+ none 
+ none 
+endfm

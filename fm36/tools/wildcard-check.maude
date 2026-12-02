@@ -1,0 +1,122 @@
+---- Checks which variables of the statements of a module can be written as
+---- wildcards (_) without changing the statement's meaning.
+----
+---- A wildcard is a fresh variable of a kind.  A variable X of sort S that
+---- occurs only once in a statement, in its left-hand side, as argument i of
+---- an operator F, can be replaced by a wildcard if every term that X matches
+---- there is still matched, and no other well-formed term is: this holds when
+---- S is a maximal sort of its connected component, or when, in every
+---- declaration of F with that number of arguments, the sort of argument i is
+---- below S.  (The difference is then only on terms of the kind that have no
+---- sort, which do not occur in reduced well-formed terms.)
+----
+---- safeWildcards(M) is the list of  F i X  (operator, argument position from
+---- 1, variable name) for the occurrences of the statements of M that can be
+---- written as wildcards.
+
+fmod WILDCARD-CHECK is
+  pr META-LEVEL .
+  pr MODULE-TRANSFORMER .  ---- for the module expressions of transformers (TUPLE(2), @[M](S))
+  pr CONVERSION .
+
+  vars M : Module .
+  vars F Q : Qid .
+  vars T T' L R : Term .
+  vars TL TL' : TermList .
+  var  C : Condition .
+  var  AtS : AttrSet .
+  var  Eq : Equation .
+  var  EqS : EquationSet .
+  var  Rl : Rule .
+  var  RlS : RuleSet .
+  var  V : Variable .
+  vars N K : Nat .
+  var  S : Sort .
+  var  TyL : TypeList .
+  var  Ty : Type .
+  var  OPDS : OpDeclSet .
+  var  QIL : QidList .
+
+  op safeWildcards : Module -> QidList .
+  eq safeWildcards(M) = safeEqs(M, getEqs(M)) safeRls(M, getRls(M)) .
+
+  op safeEqs : Module EquationSet -> QidList .
+  eq safeEqs(M, none) = nil .
+  eq safeEqs(M, (eq L = R [AtS] .) EqS) = safeIn(M, L, (R, upTerm(AtS))) safeEqs(M, EqS) .
+  eq safeEqs(M, (ceq L = R if C [AtS] .) EqS) = safeIn(M, L, (R, upTerm(C), upTerm(AtS))) safeEqs(M, EqS) .
+
+  op safeRls : Module RuleSet -> QidList .
+  eq safeRls(M, none) = nil .
+  eq safeRls(M, (rl L => R [AtS] .) RlS) = safeIn(M, L, (R, upTerm(AtS))) safeRls(M, RlS) .
+  eq safeRls(M, (crl L => R if C [AtS] .) RlS) = safeIn(M, L, (R, upTerm(C), upTerm(AtS))) safeRls(M, RlS) .
+
+  ---- safeIn(M, L, Rest): the safe occurrences of the left-hand side L, Rest
+  ---- being the other parts of the statement (metarepresented)
+  op safeIn : Module Term TermList -> QidList .
+  eq safeIn(M, L, TL) = safeArgs(M, L, L, TL) .
+
+  ---- safeArgs(M, T, L, Rest) traverses T, a subterm of the left-hand side L
+  op safeArgs : Module Term Term TermList -> QidList .
+  op safeArgList : Module Qid Nat TermList Term TermList -> QidList .
+  eq safeArgs(M, F[TL], L, TL') = safeArgList(M, F, 1, TL, L, TL') .
+  eq safeArgs(M, T, L, TL') = nil [owise] .
+
+  eq safeArgList(M, F, N, empty, L, TL') = nil .
+  eq safeArgList(M, F, N, (T, TL), L, TL')
+    = (if T :: Variable
+          and-then occurrences(T, L) == 1
+          and-then occurrences(T, TL') == 0
+          and-then safeSort(M, getType(T), F, N, length((T, TL)) + sd(N, 1))
+       then F qid(string(N, 10)) getName(T)
+       else safeArgs(M, T, L, TL')
+       fi)
+      safeArgList(M, F, s N, TL, L, TL') .
+
+  op length : TermList -> Nat .
+  eq length(empty) = 0 .
+  eq length((T, TL)) = s length(TL) .
+
+  ---- occurrences(V, TL) is the number of occurrences of variable V in TL;
+  ---- the metarepresentation of conditions and attributes contains the
+  ---- variable as the constant of its metarepresentation
+  op occurrences : Variable TermList -> Nat .
+  eq occurrences(V, empty) = 0 .
+  eq occurrences(V, (T, T', TL)) = occurrences(V, T) + occurrences(V, (T', TL)) .
+  eq occurrences(V, V) = 1 .
+  eq occurrences(V, F[TL]) = occurrences(V, TL) .
+  eq occurrences(V, T)
+    = if T :: Constant and-then string(getName(T)) == "'" + string(V) then 1 else 0 fi [owise] .
+
+  ---- safeSort(M, S, F, N, K): a variable of sort S can be a wildcard as
+  ---- argument N of the operator F with K arguments
+  op safeSort : Module Type Qid Nat Nat -> Bool .
+  eq safeSort(M, Ty, F, N, K)
+    = Ty :: Sort and-then
+      (maximal(M, Ty) or-else
+       (argSorts(getOps(M), F, N, K) =/= nil
+        and-then allBelow(M, Ty, argSorts(getOps(M), F, N, K), true))) .
+
+  op maximal : Module Sort -> Bool .
+  eq maximal(M, S) = maximalIn(M, S, getSorts(M)) .
+  op maximalIn : Module Sort SortSet -> Bool .
+  eq maximalIn(M, S, none) = true .
+  eq maximalIn(M, S, (S' ; SS)) = (S' == S or-else not sortLeq(M, S, S')) and-then maximalIn(M, S, SS) .
+  var  S' : Sort .
+  var  SS : SortSet .
+
+  ---- the sorts of argument N of the declarations of F with K arguments
+  op argSorts : OpDeclSet Qid Nat Nat -> TypeList .
+  eq argSorts(none, F, N, K) = nil .
+  eq argSorts((op F : TyL -> Ty [AtS] .) OPDS, F, N, K)
+    = (if size(TyL) == K then nth(TyL, N) else nil fi) argSorts(OPDS, F, N, K) .
+  eq argSorts((op Q : TyL -> Ty [AtS] .) OPDS, F, N, K) = argSorts(OPDS, F, N, K) [owise] .
+
+  op nth : TypeList Nat -> Type .
+  eq nth(Ty TyL, 1) = Ty .
+  eq nth(Ty TyL, s s N) = nth(TyL, s N) .
+
+  op allBelow : Module Type TypeList Bool -> Bool .
+  eq allBelow(M, Ty, nil, B:Bool) = B:Bool .
+  eq allBelow(M, Ty, Ty' TyL, B:Bool) = allBelow(M, Ty, TyL, B:Bool and-then sortLeq(M, Ty', Ty)) .
+  var  Ty' : Type .
+endfm

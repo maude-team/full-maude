@@ -1,0 +1,13 @@
+fmod BAG{X :: TRIV} is
+  sort Bag{X} .
+  subsort X$Elt < Bag{X} .
+  op empty : -> Bag{X} [ctor] .
+  op __ : Bag{X} Bag{X} -> Bag{X} [ctor assoc comm id: empty] .
+endfm
+
+
+(show module BAG{Bool} .)
+
+(select BAG{Bool} .)
+
+(red empty .)
